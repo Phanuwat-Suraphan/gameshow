@@ -232,7 +232,7 @@ dialog > .acts:last-child { position: sticky; bottom: -22px; margin: 6px -22px -
 @keyframes bob { 50% { transform: translateY(-.07em); } }
 @keyframes lock { 40% { transform: scale(1.03, 1.14) rotate(-.6deg); } }
 @keyframes pop { from { transform: scale(0) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.03, 1.1) rotate(1deg); } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
 </style>
 </head>
 <body>
@@ -296,6 +296,7 @@ dialog > .acts:last-child { position: sticky; bottom: -22px; margin: 6px -22px -
   <label class="check"><input type="checkbox" id="optRepeat">คนที่ได้แล้ว มีสิทธิ์ถูกสุ่มอีก</label>
   <label class="check"><input type="checkbox" id="optQuick">หมุนแบบเร็ว สำหรับแจกหลายรางวัล</label>
   <label class="check"><input type="checkbox" id="optVoice"><span id="voiceText">อ่านชื่อผู้โชคดีออกเสียง</span></label>
+  <label class="check" id="motionRow"><input type="checkbox" id="optMotion">เล่นโชว์เต็ม แม้เครื่องนี้ปิดภาพเคลื่อนไหวไว้</label>
   <div class="acts"><button class="b sun end" data-close>เสร็จแล้ว</button></div>
 </dialog>
 
@@ -321,7 +322,8 @@ dialog > .acts:last-child { position: sticky; bottom: -22px; margin: 6px -22px -
 <script>
 {
 const $ = id => document.getElementById(id);
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+let calm = false; // เครื่องที่ตั้งลดภาพเคลื่อนไหวไว้จะข้ามโชว์ จนกว่าจะกดเล่นโชว์เต็ม
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const uid = () => Math.random().toString(36).slice(2, 10);
 const num = n => n.toLocaleString('en-US');
@@ -411,7 +413,7 @@ function fresh() {
   return {
     title: 'จับรางวัลปีใหม่ ' + year, sample: true, total: 10,
     students: withIds(Array.from({length: 60}, (_, i) => ({name: `${i % 2 ? 'ด.ช.' : 'ด.ญ.'} ${first[i % 12]} ${last[i % 5]}`, room: `ป.${i % 6 + 1}/${Math.floor(i / 6) % 2 + 1}`}))),
-    wins: [], absent: [], repeat: false, voice: true, quick: false, sound: true
+    wins: [], absent: [], repeat: false, voice: true, quick: false, sound: true, motion: false
   };
 }
 // ข้อมูลที่อ่านจากไฟล์หรือจากเครื่อง ต้องผ่านตรงนี้ก่อนใช้
@@ -424,7 +426,7 @@ function clean(o) {
     students: withIds(objects(o.students).map(s => ({name: text(s.name, 120), room: text(s.room, 60)})).filter(s => s.name)),
     wins: objects(o.wins).map(w => ({k: keep(text(w.k, 20)), sid: text(w.sid, 300), name: text(w.name, 120), room: text(w.room, 60)})),
     absent: (Array.isArray(o.absent) ? o.absent : []).map(a => text(a, 300)),
-    repeat: !!o.repeat, voice: o.voice !== false, quick: !!o.quick, sound: o.sound !== false
+    repeat: !!o.repeat, voice: o.voice !== false, quick: !!o.quick, sound: o.sound !== false, motion: !!o.motion
   };
 }
 let S = fresh(), busy = false, stored = true;
@@ -459,6 +461,7 @@ const byRoom = (a, b) => levelOf(a) - levelOf(b) || a.localeCompare(b, 'th', {nu
 /* ==================== หน้าจอหลัก ==================== */
 function render() {
   const n = pool().length, l = left();
+  calm = still.matches && !S.motion; document.documentElement.classList.toggle('calm', calm);
   $('title').textContent = S.title;
   $('left').textContent = l ? `เหลือ ${num(l)} จาก ${num(S.total)} รางวัล` : `แจกครบ ${num(S.total)} รางวัลแล้ว`;
   $('bM').setAttribute('aria-pressed', S.sound);
@@ -468,8 +471,9 @@ function render() {
   if (!busy) led(l ? PRIZE : 'สวัสดีปีใหม่');
   save();
   $('pool').innerHTML = !stored ? 'เครื่องนี้บันทึกข้อมูลไม่ได้ ผลจะหายเมื่อปิดหน้านี้'
-    : (S.sample ? '<button id="useReal">นี่คือรายชื่อตัวอย่าง อัปรายชื่อจริง</button>' : '') + `<span>มีสิทธิ์ ${num(n)} คน</span>`;
+    : (S.sample ? '<button id="useReal">นี่คือรายชื่อตัวอย่าง อัปรายชื่อจริง</button>' : '') + (calm ? '<button id="useMotion">เครื่องนี้ปิดภาพเคลื่อนไหวไว้ กดเพื่อเล่นโชว์เต็ม</button>' : '') + `<span>มีสิทธิ์ ${num(n)} คน</span>`;
   if ($('useReal')) $('useReal').onclick = openStudents;
+  if ($('useMotion')) $('useMotion').onclick = () => { S.motion = true; render(); $('go').focus({preventScroll: true}); };
 }
 function renderRooms() {
   const keep = $('room').value, names = [...new Set(S.students.map(s => s.room).filter(Boolean))].sort(byRoom), opts = [['', 'ทั้งโรงเรียน']];
@@ -1312,6 +1316,7 @@ function openSettings() {
   $('optRepeat').checked = S.repeat; $('optQuick').checked = S.quick;
   $('optVoice').checked = S.voice && voice; $('optVoice').disabled = !voice;
   $('voiceText').textContent = 'อ่านชื่อผู้โชคดีออกเสียง' + (voice ? '' : ' (เครื่องนี้ไม่มีเสียงภาษาไทย)');
+  $('motionRow').hidden = !still.matches; $('optMotion').checked = S.motion;
   $('dP').showModal(); $('totalIn').select();
 }
 $('bP').onclick = $('prize').onclick = openSettings;
@@ -1321,6 +1326,8 @@ $('titleIn').oninput = e => { S.title = e.target.value.trim() || 'จับร�
 $('optRepeat').onchange = e => { S.repeat = e.target.checked; render(); };
 $('optQuick').onchange = e => { S.quick = e.target.checked; save(); };
 $('optVoice').onchange = e => { S.voice = e.target.checked; save(); };
+$('optMotion').onchange = e => { S.motion = e.target.checked; render(); };
+still.addEventListener?.('change', render);
 
 /* ==================== หน้าต่างผู้โชคดี ==================== */
 function listWinners() {
