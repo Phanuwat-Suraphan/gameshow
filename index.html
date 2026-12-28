@@ -193,6 +193,10 @@ textarea.text { display: block; height: min(28vh, 240px); margin-top: 6px; white
 .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .drop:focus-within { outline: 4px solid #2436a8; outline-offset: 2px; }
 .drop:hover, .over .drop { background: #fff0c2; }
+.form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: -4px 0 14px; }
+.form .b { flex: none; }
+.form p { flex: 1 1 220px; font-size: 15px; line-height: 1.4; }
+@media (hover: none) { .mouse { display: none; } }
 .sum { font-size: 18px; font-weight: 500; margin-top: 12px; }
 .warn { background: #ffe6a6; border-radius: 14px; padding: 8px 14px; margin-top: 8px; }
 .warn button { border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; font-weight: 500; min-height: 44px; }
@@ -281,7 +285,8 @@ dialog > .acts:last-child { position: sticky; bottom: -22px; margin: 6px -22px -
 
 <dialog id="dS" aria-labelledby="hS">
   <h2 id="hS">รายชื่อเด็ก</h2>
-  <label class="drop"><b>เลือกไฟล์รายชื่อ</b>ไฟล์ Excel (.xlsx) หรือ CSV จะลากมาวางตรงนี้ก็ได้<input type="file" id="fileS" aria-label="เลือกไฟล์รายชื่อ" accept=".xlsx,.xls,.csv,.tsv,.txt,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/plain,application/octet-stream"></label>
+  <label class="drop"><b>เลือกไฟล์รายชื่อ</b>ไฟล์ Excel (.xlsx) หรือ CSV เลือกพร้อมกันหลายไฟล์ได้<span class="mouse"> หรือลากมาวางตรงนี้</span><input type="file" id="fileS" multiple aria-label="เลือกไฟล์รายชื่อ" accept=".xlsx,.xls,.csv,.tsv,.txt,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/plain,application/octet-stream"></label>
+  <div class="form"><button class="b" id="formS">โหลดแบบฟอร์ม Excel</button><p id="formText" aria-live="polite">ยังไม่มีไฟล์? วางรายชื่อในแบบฟอร์มนี้ แล้วนำกลับมาเลือกด้านบน</p></div>
   <label for="names">หรือคัดลอกรายชื่อมาวางในช่องนี้ คนละบรรทัด</label>
   <textarea id="names" class="text" spellcheck="false" placeholder="1&#9;ด.ช. ก้องภพ ใจดี&#9;ป.1/1&#10;2&#9;ด.ญ. ใบเตย แก้วใส&#9;ป.1/1"></textarea>
   <div id="found" aria-live="polite"></div>
@@ -1109,7 +1114,7 @@ function joinRoom(cls, room) {
 }
 // แถวตาราง -> รายชื่อ รู้จักหัวตาราง หัวเรื่องที่บอกชั้น และแถวที่ไม่มีหัวตาราง
 function readRows(rows, sheetRoom = '') {
-  let heads = null, section = sheetRoom;
+  let heads = null, form = false, section = sheetRoom;
   const out = [], add = (name, room, own) => {
     name = tidy(name).replace(leadingNumbers, '');
     if (name && !SKIP.test(name) && !(/^\(.*\)$/.test(name))) out.push({name, room: room || section, own: own && !!room});
@@ -1118,6 +1123,7 @@ function readRows(rows, sheetRoom = '') {
     const cells = raw.map(tidy), used = cells.filter(Boolean);
     if (!used.length) continue;
     if (used.length > 1 || heads === null ? cells.some(isNameHead) && !cells.some(c => /^(ด\.|เด็ก|นาย|นาง)/.test(c)) : false) {
+      form = /^คำนำหน้า เช่น /.test(used[0]);
       const firsts = cells.flatMap((c, i) => isNameHead(c) ? [i] : []);
       heads = firsts.map((first, i) => {
         const end = firsts[i + 1] ?? cells.length, start = i ? firsts[i - 1] + 1 : 0;
@@ -1133,7 +1139,10 @@ function readRows(rows, sheetRoom = '') {
       if (roomOnly.test(used[0])) { section = normRoom(used[0]); continue; }
       if (TITLE.test(used[0])) { const m = used[0].match(roomInside); if (m) section = normRoom(m[0]); continue; }
     }
-    if (heads) {
+    if (form) { // แบบฟอร์มของแอปมีสี่ช่อง ถ้าครูวางเลื่อนช่องไป ให้ข้ามไปดูจากหน้าตาข้อมูลด้านล่างแทน
+      const [pre, first, last, cls, ...rest] = cells, names = [pre, first, last].filter(Boolean);
+      if (!rest.some(Boolean) && !names.some(c => roomOnly.test(c))) { add(names.filter(c => !isJunk(c)).join(' '), joinRoom(cls), true); continue; }
+    } else if (heads) {
       for (const h of heads) {
         const first = cells[h.first] || '';
         if (isJunk(first) || roomOnly.test(first)) { if (roomOnly.test(first)) section = normRoom(first); continue; }
@@ -1232,7 +1241,7 @@ function decode(buffer) {
   if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(buffer);
   try { return new TextDecoder('utf-8', {fatal: true}).decode(buffer); } catch { return new TextDecoder('windows-874').decode(buffer); }
 }
-const PASTE = 'ลองเปิดไฟล์นั้นแล้วคัดลอกรายชื่อมาวางในช่องด้านล่างแทน';
+const PASTE = 'ลองเปิดไฟล์นั้น แล้วคัดลอกรายชื่อมาวางแทน';
 async function openFile(file) {
   const fail = why => Object.assign(new Error(why), {forUser: true});
   if (file.size > 30e6) throw fail('ไฟล์ใหญ่เกิน 30 MB ' + PASTE);
@@ -1242,7 +1251,7 @@ async function openFile(file) {
     try { return {list: withIds(await readXlsx(buffer))}; } catch (e) { console.error(e); throw fail('อ่านไฟล์นี้ไม่ได้ ' + PASTE); }
   }
   const text = decode(buffer);
-  if (sign === '25504446' || text.slice(0, 4000).includes('\0')) throw fail('ไฟล์แบบนี้ยังอ่านไม่ได้ ใช้ไฟล์ Excel (.xlsx) หรือ CSV หรือ' + PASTE.slice(4));
+  if (sign === '25504446' || text.slice(0, 4000).includes('\0')) throw fail('ไฟล์แบบนี้ยังอ่านไม่ได้ ใช้ไฟล์ Excel (.xlsx) หรือ CSV หรือคัดลอกรายชื่อมาวางแทน');
   if (/^\s*\{/.test(text)) {
     let event = null;
     try { const o = JSON.parse(text); event = o.app === APP ? clean(o) : null; } catch { /* ไม่ใช่ไฟล์งาน */ }
@@ -1254,17 +1263,17 @@ async function openFile(file) {
 
 /* ==================== หน้าต่างรายชื่อเด็ก ==================== */
 let draft = [];
-function preview(error = '') {
+function preview(bad = [], got = false) { // bad คือเรื่องที่ต้องเตือนจากไฟล์ got คือมีไฟล์ที่อ่านได้ด้วย
   draft = readText($('names').value);
   const rooms = {}, copies = draft.filter(s => /#\d+$/.test(s.id)), lost = S.sample ? 0 : S.wins.filter(w => !draft.some(s => s.id === w.sid)).length;
   for (const s of draft) rooms[s.room] = (rooms[s.room] || 0) + 1;
   const names = Object.keys(rooms).filter(Boolean).sort(byRoom);
-  $('found').innerHTML = (error ? `<p class="warn">${esc(error)}</p>` : '') + (!draft.length ? (error ? '' : '<p class="sum">ยังไม่มีรายชื่อ</p>')
-    : `<p class="sum">พบ ${num(draft.length)} คน${names.length ? ` จาก ${num(names.length)} ห้อง` : ''}</p>
+  const warn = bad.map(t => `<p class="warn">${esc(t)}</p>`).join(''), sum = `<p class="sum">พบ ${num(draft.length)} คน${names.length ? ` จาก ${num(names.length)} ห้อง` : ''}</p>`;
+  $('found').innerHTML = !draft.length ? warn || '<p class="sum">ยังไม่มีรายชื่อ</p>' : (got ? sum + warn : warn + sum) + `
       ${copies.length ? `<p class="warn">มีชื่อซ้ำในห้องเดียวกัน ${num(copies.length)} ชื่อ เช่น ${esc(copies[0].name)} <button id="dedupe">ตัดชื่อซ้ำออก</button></p>` : ''}
       ${lost ? `<p class="warn">ผู้โชคดีเดิม ${num(lost)} คนไม่อยู่ในรายชื่อนี้ ถ้าเป็นงานใหม่ ให้กดล้างผลการสุ่มที่หน้าผู้โชคดีด้วย</p>` : ''}
       <p>คนแรกคือ ${esc(draft[0].name)} ${esc(draft[0].room)} คนสุดท้ายคือ ${esc(draft[draft.length - 1].name)} ${esc(draft[draft.length - 1].room)}</p>
-      ${names.length ? `<div class="chips">${names.map(r => `<span>${esc(r)} ${num(rooms[r])} คน</span>`).join('')}${rooms[''] ? `<span>ไม่ระบุชั้น ${num(rooms[''])} คน</span>` : ''}</div>` : ''}`);
+      ${names.length ? `<div class="chips">${names.map(r => `<span>${esc(r)} ${num(rooms[r])} คน</span>`).join('')}${rooms[''] ? `<span>ไม่ระบุชั้น ${num(rooms[''])} คน</span>` : ''}</div>` : ''}`;
   $('saveS').disabled = !draft.length;
   $('saveS').textContent = draft.length ? `ใช้รายชื่อนี้ (${num(draft.length)} คน)` : 'ใช้รายชื่อนี้';
   if ($('dedupe')) $('dedupe').onclick = () => { $('names').value = listText(draft.filter(s => !copies.includes(s))); preview(); };
@@ -1274,24 +1283,30 @@ function openStudents() {
   preview();
   if (!$('dS').open) $('dS').showModal();
 }
-async function takeFile(file) {
-  if (!file || busy || !$('res').hidden) return;
-  const fromShare = $('dX').open;
+async function takeFiles(files) { // เลือกหลายไฟล์พร้อมกัน เช่น ห้องละไฟล์ จะรวมเป็นรายชื่อเดียว
+  files = [...files];
+  if (!files.length || busy || !$('res').hidden) return;
+  const fromShare = $('dX').open, bad = [];
+  let all = [];
   if (!fromShare && !$('dS').open) openStudents();
   $(fromShare ? 'foundX' : 'found').innerHTML = '<p class="sum">กำลังอ่านไฟล์...</p>';
-  try {
-    const {list, event} = await openFile(file);
-    if (event) return askEvent(event);
-    if (fromShare) { $('dX').close(); openStudents(); }
-    if (!list.length) return preview('ไม่พบรายชื่อในไฟล์นี้ ' + PASTE);
-    $('names').value = listText(list);
-    preview();
-  } catch (e) {
-    const why = e.forUser ? e.message : 'อ่านไฟล์นี้ไม่ได้ ' + PASTE;
-    if (!e.forUser) console.error(e);
-    if (fromShare) $('foundX').innerHTML = `<p class="warn">${esc(why)}</p>`;
-    else preview(why);
+  for (const file of files) {
+    let why = '';
+    try {
+      const {list, event} = await openFile(file);
+      if (event) return askEvent(event);
+      all = all.concat(list);
+      if (!list.length) why = 'ไม่พบรายชื่อในไฟล์นี้ ถ้าเพิ่งกรอกใน Excel ให้กดบันทึกก่อน แล้วเลือกไฟล์อีกครั้ง';
+    } catch (e) {
+      why = e.forUser ? e.message : 'อ่านไฟล์นี้ไม่ได้ ' + PASTE;
+      if (!e.forUser) console.error(e);
+    }
+    if (why) bad.push(files.length > 1 ? `${file.name}: ${why}` : why);
   }
+  if (fromShare && !all.length) { $('foundX').innerHTML = bad.map(t => `<p class="warn">${esc(t)}</p>`).join(''); return; }
+  if (fromShare) { $('foundX').innerHTML = ''; $('dX').close(); openStudents(); }
+  if (all.length) $('names').value = listText(all);
+  preview(bad, all.length > 0);
 }
 $('bS').onclick = openStudents;
 $('names').oninput = () => preview();
@@ -1304,10 +1319,17 @@ $('saveS').onclick = () => {
   led(`มาครบ ${num(S.students.length)} คน!`);
   const m = $('machine').getBoundingClientRect(); burst(m.x + m.width / 2, m.y + m.height / 3, 80); yes();
 };
-for (const id of ['fileS', 'fileX']) $(id).onchange = async e => { const f = e.target.files[0]; await takeFile(f); e.target.value = ''; };
+for (const id of ['fileS', 'fileX']) $(id).onchange = async e => { await takeFiles(e.target.files); e.target.value = ''; };
 addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); document.body.classList.add('over'); } });
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
-addEventListener('drop', e => { document.body.classList.remove('over'); if (e.dataTransfer.files.length) { e.preventDefault(); takeFile(e.dataTransfer.files[0]); } });
+addEventListener('drop', e => { document.body.classList.remove('over'); if (e.dataTransfer.files.length) { e.preventDefault(); takeFiles(e.dataTransfer.files); } });
+
+// แบบฟอร์มเปล่าเป็นไฟล์ Excel หัวตารางคือ คำนำหน้า ชื่อ นามสกุล ชั้น ฝังไว้เป็น base64 เพื่อให้ทั้งแอปอยู่ในไฟล์เดียว
+const FORM = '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';
+$('formS').onclick = () => {
+  download('แบบฟอร์มรายชื่อเด็ก.xlsx', Uint8Array.from(atob(FORM), c => c.charCodeAt(0)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  $('formText').textContent = 'ไฟล์อยู่ในโฟลเดอร์ดาวน์โหลด ถ้าเปิดแอปจากใน LINE แล้วไม่มีไฟล์ ให้เปิดลิงก์นี้ใน Chrome แทน';
+};
 
 /* ==================== หน้าต่างตั้งค่า ==================== */
 function openSettings() {
