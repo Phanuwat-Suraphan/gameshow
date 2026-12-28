@@ -1,0 +1,1419 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>จับรางวัลปีใหม่</title>
+<meta name="description" content="สุ่มชื่อเด็กทั้งโรงเรียนรับรางวัลพิเศษวันปีใหม่ ด้วยตู้กาชาปองกับเด็กๆ ในชุดแพะ อัปรายชื่อจาก Excel ได้เลย">
+<meta property="og:title" content="จับรางวัลปีใหม่">
+<meta property="og:description" content="ตู้กาชาปองสุ่มชื่อผู้โชคดี กับเด็กๆ ในชุดแพะ">
+<meta name="theme-color" content="#ff9aa8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg stroke='%234a1532' stroke-width='4'%3E%3Cpath d='M4 32a28 28 0 0 0 56 0z' fill='%23fff8e7'/%3E%3Cpath d='M4 32a28 28 0 0 1 56 0z' fill='%23e8364f'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #4a1532; --red: #e8364f; --red-dark: #b81f3d; --sun: #ffd83d;
+  --cream: #fff8e7; --peach: #f8dfd0; --hill: #2f8f7b;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--hill); color: var(--ink); font: 400 16px/1.5 Mitr, "Noto Sans Thai", Thonburi, "Leelawadee UI", Tahoma, sans-serif; overflow-x: clip; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; opacity: .55; }
+:focus-visible { outline: 4px solid #2436a8; outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-weight: 600; line-height: 1.25; }
+
+/* ---------- ท้องฟ้า ---------- */
+#sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(#ff9aa8, #ffc58a 45%, #ffe9a8 75%); }
+#sky > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#rays { position: absolute; left: 50%; bottom: max(22.5vw, 38.5vh); width: 260vmax; height: 260vmax; margin: 0 0 -130vmax -130vmax; background: repeating-conic-gradient(#fff3c46b 0 10deg, #fff3c400 0 20deg); animation: spin 70s linear infinite; will-change: transform; }
+.cloud, .balloon { position: absolute; will-change: transform; }
+.cloud { animation: drift 14s ease-in-out infinite alternate; }
+.balloon { top: 100%; width: clamp(44px, 5.6vw, 84px); animation: rise 19s linear infinite; }
+.cloud svg, .balloon svg { display: block; width: 100%; overflow: visible; }
+
+/* ---------- หน้าหลัก ---------- */
+#app { height: 100vh; height: 100dvh; min-height: 540px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 0 max(2.5vw, 16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(2.5vw, 16px, env(safe-area-inset-left, 0px)); }
+header { display: flex; align-items: center; gap: 8px; padding-top: max(12px, env(safe-area-inset-top, 0px)); }
+h1 { flex: 1; font-size: clamp(23px, 3.4vw, 46px); overflow-wrap: anywhere; }
+nav, .tools { display: flex; gap: 8px; }
+.b { min-height: 44px; border: 0; border-radius: 22px; background: var(--cream); padding: 6px 16px; font-weight: 500; box-shadow: 0 3px 0 #4a153233; }
+.b:active { transform: translateY(3px); box-shadow: none; }
+.b.sun { background: var(--sun); }
+.tools .b { width: 44px; padding: 10px; }
+.tools svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#bM[aria-pressed=true] .off, #bM[aria-pressed=false] .on { display: none; }
+
+#stage { position: relative; container-type: size; display: grid; place-items: end center; }
+#scene { position: relative; aspect-ratio: 760 / 600; width: min(100%, 62vh); width: min(100cqw, 126.67cqh); }
+.layer { position: absolute; inset: 0; pointer-events: none; }
+.layer svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tap { pointer-events: auto; cursor: pointer; }
+
+#foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px 24px; align-items: center; background: #17594c; color: #fff; border-radius: 30px; padding: 10px 20px 10px 12px; }
+#prize { justify-self: start; display: flex; gap: 12px; align-items: center; text-align: left; border: 0; border-radius: 22px; background: var(--cream); color: var(--ink); padding: 6px 22px 6px 10px; line-height: 1.3; }
+#prize svg { width: 52px; height: 52px; flex: none; animation: wiggle 2.4s infinite; }
+#prize b { display: block; font-size: 23px; font-weight: 600; }
+#go { border: 0; border-radius: 44px; background: var(--sun); color: var(--ink); font-size: clamp(28px, 3.4vw, 46px); font-weight: 600; padding: 12px 54px; margin: -34px 0 8px; box-shadow: 0 8px 0 #d99a10; animation: pulse 1.4s infinite; white-space: nowrap; }
+#go:active { transform: translateY(8px); box-shadow: none; animation: none; }
+#go:disabled { animation: none; background: #f3e6c4; box-shadow: none; opacity: 1; }
+#opts { justify-self: end; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 16px; align-items: center; font-weight: 500; }
+#opts label { display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+#opts select { min-height: 44px; border: 0; border-radius: 14px; background: var(--cream); color: var(--ink); padding: 4px 10px; }
+#pool { width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 16px; }
+#pool button { border: 0; background: none; color: var(--sun); text-decoration: underline; text-underline-offset: 4px; min-height: 44px; padding: 0; }
+@media (max-width: 860px) and (orientation: portrait), (max-width: 680px) and (min-height: 521px) {
+  header { flex-wrap: wrap; }
+  nav { order: 3; width: 100%; }
+  nav .b { flex: auto; padding: 6px 8px; }
+  #foot { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 14px 8px; }
+  #prize { justify-self: stretch; justify-content: center; }
+  #prize svg { width: 42px; height: 42px; }
+  #go { width: 100%; margin: 0 0 8px; }
+  #opts { justify-self: stretch; display: grid; grid-template-columns: 1.25fr 1fr; gap: 4px 12px; }
+  #opts select { flex: 1; padding: 4px 6px; }
+  #pool { grid-column: 1 / -1; justify-content: center; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) { /* มือถือแนวนอน เห็นครบในจอเดียว */
+  #app { min-height: 320px; padding-bottom: 8px; }
+  header { padding-top: 8px; }
+  h1 { font-size: 21px; }
+  nav .b { padding: 6px 12px; }
+  #foot { gap: 0 14px; padding: 6px 12px; border-radius: 24px; }
+  #prize { padding: 4px 14px 4px 6px; font-size: 14px; }
+  #prize svg { width: 36px; height: 36px; }
+  #prize b { font-size: 18px; }
+  #go { font-size: 26px; padding: 8px 34px; margin: -22px 0 6px; box-shadow: 0 6px 0 #d99a10; }
+  #opts { gap: 0 10px; font-size: 14px; }
+  #opts select { padding: 4px 4px; max-width: 104px; }
+}
+
+/* ---------- ตัวละครในฉาก ---------- */
+.arm, .eye, .flag, #crank { transform-box: fill-box; }
+.hop { animation: hop 1.1s ease-in-out infinite; will-change: transform; }
+.hop.two { animation-delay: -.55s; }
+.arm { transform-origin: 88% 90%; animation: wave .55s ease-in-out infinite alternate; }
+.eye { transform-origin: center; animation: blink 3.4s infinite; }
+.flag { transform-origin: 50% 0; animation: flap 1.6s ease-in-out infinite alternate; }
+#machine { transform-origin: 50% 96%; animation: breathe 2.2s ease-in-out infinite; will-change: transform; }
+#crank { transform-origin: center; }
+.bulb { animation: bulb 1s steps(1) infinite; }
+.bulb:nth-child(2n) { animation-delay: -.5s; }
+.fast .hop { animation-duration: .42s; }
+.fast .arm { animation-duration: .14s; }
+.fast .bulb { animation-duration: .2s; }
+.fast #machine { animation: shake .16s linear infinite; }
+.fast #crank { animation: spin .5s linear infinite; }
+#say { transform-box: fill-box; transform-origin: 10% 100%; transform: scale(0); transition: transform .2s; }
+#say.on { transform: none; }
+
+/* ---------- เปิดแคปซูล ---------- */
+#show { position: fixed; inset: 0; z-index: 20; overflow: hidden; background: var(--red); animation: iris .5s ease-out; }
+#beam { position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; margin: -110vmax; background: repeating-conic-gradient(#f4566a 0 12deg, var(--red) 0 24deg); animation: spin 30s linear infinite; will-change: transform; }
+#hero { position: absolute; inset: 0; display: grid; place-items: center; }
+#hero > * { grid-area: 1 / 1; overflow: visible; }
+#cap { width: min(56vmin, 400px); }
+#cap .flame { opacity: 0; }
+#cap.lit .flame { opacity: 1; animation: flicker .12s infinite alternate; }
+.actor { width: min(46vmin, 330px); }
+#ball { --d: max(108vw, 150vmin, 92vh); position: absolute; left: calc(50% - var(--d) / 2); top: calc(50% - var(--d) / 2); width: var(--d); height: var(--d); }
+.half { position: absolute; left: 0; width: 100%; height: 50%; }
+.half.top { top: 0; background: var(--c); border-radius: calc(var(--d) / 2) calc(var(--d) / 2) 0 0; border-bottom: 1.6vmin solid var(--ink); }
+.half.top::before { content: ""; position: absolute; left: 21%; top: 38%; width: 4.5%; height: 30%; background: #fff; border-radius: 50%; transform: rotate(48deg); opacity: .9; }
+.half.bottom { bottom: 0; background: linear-gradient(90deg, var(--cream) 60%, #f1dccb); border-radius: 0 0 calc(var(--d) / 2) calc(var(--d) / 2); border-top: 1.6vmin solid var(--ink); }
+#drum { --row: 36vh; position: absolute; left: calc(50% - 50vw); top: calc(50% - 34vh); width: 100vw; height: 68vh; overflow: hidden; background: #fff; border-block: 2vmin solid #ffb81f; box-shadow: 0 0 0 .8vmin var(--ink); }
+#drum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#4a153266, #4a153200 22%, #4a153200 78%, #4a153266); }
+.line, .who { position: absolute; inset: calc(50% - var(--row) / 2) 0; }
+.line { background: var(--sun); }
+.who { display: grid; place-content: center; text-align: center; font-weight: 600; line-height: 1.3; white-space: nowrap; will-change: transform; }
+.pin { position: absolute; z-index: 1; top: calc(50% - 3.5vmin); border: 3.5vmin solid transparent; }
+.pin.left { left: 0; border-left-color: var(--red); border-right-width: 0; transform-origin: 0 50%; }
+.pin.right { right: 0; border-right-color: var(--red); border-left-width: 0; transform-origin: 100% 50%; }
+#drum.hit { animation: beat .38s ease-in-out 2; }
+#drum.hit .line { animation: flash .19s steps(1) 4; }
+@media (orientation: portrait) { #drum { --row: 26vh; top: calc(50% - 27vh); height: 54vh; } }
+.dancer { position: absolute; bottom: -10px; width: min(21vw, 25vh); animation: up .6s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.dancer.left { left: 1vw; }
+.dancer.right { right: 1vw; animation-delay: .15s; }
+.dancer svg { display: block; width: 100%; overflow: visible; transform-origin: 50% 98%; }
+.dancer span { position: absolute; left: 86%; bottom: 70%; background: #fff; color: var(--ink); border-radius: 18px 18px 18px 4px; padding: 2px 16px; font-size: clamp(18px, 2.2vw, 28px); font-weight: 600; white-space: nowrap; transform: scale(0); transform-origin: 0 100%; }
+.dancer.right span { left: auto; right: 86%; border-radius: 18px 18px 4px 18px; transform-origin: 100% 100%; }
+.yay .dancer span { animation: say 1.6s .2s 2; }
+@media (max-width: 680px) { .dancer { width: min(27vw, 25vh); } }
+.crowd .dancer { width: 13vh; }
+.long .dancer { display: none; }
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+#res { position: fixed; inset: 0; z-index: 40; overflow: auto; display: grid; padding: max(20px, env(safe-area-inset-top, 0px)) 16px max(20px, env(safe-area-inset-bottom, 0px)); }
+#res:focus { outline: 0; }
+#card { margin: auto; width: 100%; text-align: center; color: #fff; }
+.won { display: inline-flex; gap: 12px; align-items: center; background: var(--cream); color: var(--ink); border-radius: 40px; padding: 6px 18px; font-size: clamp(22px, 3.4vw, 44px); font-weight: 600; line-height: 1.3; animation: pop .5s backwards; }
+.won svg { width: clamp(38px, 5vw, 66px); flex: none; animation: wiggle .8s infinite; }
+#card h2 { font-size: clamp(21px, 3vw, 38px); margin: 14px 0 6px; }
+#card .name { margin: 0; line-height: 1.35; white-space: nowrap; color: var(--sun); text-shadow: 0 .05em 0 var(--ink); }
+.name span { display: inline-block; }
+.name i { font-style: normal; display: inline-block; animation: letter .6s cubic-bezier(.3, 1.7, .5, 1) backwards, bob 1.3s ease-in-out infinite; }
+.class { display: inline-block; background: #fff; color: var(--red-dark); border-radius: 30px; font-size: clamp(22px, 3.4vw, 46px); font-weight: 600; padding: 2px 30px; margin-top: 8px; animation: pop .5s .5s backwards; }
+#card.group h2 { display: inline-block; margin: 0 0 0 18px; vertical-align: middle; }
+.group .won { vertical-align: middle; }
+#many { display: flex; flex-wrap: wrap; gap: var(--gap); margin-top: 12px; }
+.kid { flex: 1 1 calc((100% + var(--gap)) / var(--cols) - var(--gap) - .5px); height: var(--tall); display: flex; align-items: center; gap: 12px; background: var(--cream); color: var(--ink); border-radius: 22px; padding: 0 12px 0 18px; animation: pop .5s backwards; }
+.kid b { flex: 1; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.side { flex: none; display: flex; flex-wrap: wrap; flex-direction: column; gap: 2px 10px; align-items: center; justify-content: center; max-height: 100%; line-height: 1.3; font-weight: 500; }
+.side span { font-size: var(--class); white-space: nowrap; }
+.low .side { flex-flow: row; }
+.rolling .kid:not(.lock) b { color: #a77b8c; }
+.rolling .kid:not(.lock) span, .rolling .kid:not(.lock) button, .rolling #acts { visibility: hidden; }
+.rolling .kid.lock { animation: lock .4s; background: #fff0a8; }
+.kid button, .row button { border: 0; background: var(--peach); border-radius: 16px; min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 15px; }
+#acts { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; margin-top: 26px; }
+.group #acts { margin-top: 0; min-height: 17vh; padding-inline: 14vh; }
+@media (max-height: 480px) { #card h2:not(.name) { display: none; } #acts { margin-top: 10px; } }
+#acts .b { font-size: 20px; padding: 10px 30px; border-radius: 30px; color: var(--ink); }
+
+/* ---------- หน้าต่างจัดการ ---------- */
+dialog { border: 0; border-radius: 28px; background: var(--cream); color: var(--ink); width: min(680px, calc(100vw - 24px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 22px; overflow: auto; }
+dialog::backdrop { background: #4a1532b0; }
+dialog h2 { font-size: 27px; margin-bottom: 6px; }
+dialog h3 { font-size: 19px; margin-top: 20px; }
+dialog .b { background: var(--peach); box-shadow: none; }
+dialog .b.sun { background: var(--sun); }
+.note { font-size: 15px; margin-top: 10px; }
+.text { width: 100%; border: 2px solid #b9849a; border-radius: 14px; background: #fff; padding: 8px 12px; min-height: 44px; }
+textarea.text { display: block; height: min(28vh, 240px); margin-top: 6px; white-space: pre; tab-size: 24; resize: vertical; }
+.drop { position: relative; display: block; margin: 12px 0 16px; border: 3px dashed var(--red); border-radius: 22px; background: #fff; padding: 18px; text-align: center; }
+.drop b { display: block; font-size: 22px; font-weight: 600; color: var(--red-dark); }
+.drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.drop:focus-within { outline: 4px solid #2436a8; outline-offset: 2px; }
+.drop:hover, .over .drop { background: #fff0c2; }
+.sum { font-size: 18px; font-weight: 500; margin-top: 12px; }
+.warn { background: #ffe6a6; border-radius: 14px; padding: 8px 14px; margin-top: 8px; }
+.warn button { border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; font-weight: 500; min-height: 44px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 112px; overflow: auto; }
+.chips span { background: #fff; border-radius: 12px; padding: 2px 10px; font-size: 15px; }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.acts .end { margin-left: auto; }
+@media (max-width: 460px) { dialog > .acts:last-child { gap: 8px; } dialog > .acts:last-child .b { padding: 6px 12px; } }
+dialog > .acts:last-child { position: sticky; bottom: -22px; margin: 6px -22px -22px; padding: 12px 22px 20px; background: var(--cream); }
+.row { display: flex; gap: 8px; align-items: center; padding-block: 7px; border-bottom: 1px solid #e9cdbd; }
+.row > div { flex: 1; line-height: 1.35; overflow-wrap: anywhere; }
+.text.big { font-size: 28px; font-weight: 600; margin-bottom: 12px; }
+#titleIn { margin-bottom: 10px; }
+.check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.check input { width: 24px; height: 24px; flex: none; accent-color: var(--red); }
+.link { overflow-wrap: anywhere; font-weight: 500; margin-top: 4px; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes drift { to { transform: translateX(90px); } }
+@keyframes rise { to { transform: translateY(-140vh); } }
+@keyframes hop { 0%, 100% { transform: scale(1.06, .93); } 45% { transform: translateY(-4%) scale(.96, 1.05); } }
+@keyframes wave { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes blink { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
+@keyframes flap { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes breathe { 50% { transform: scale(1.012, .985); } }
+@keyframes shake { 0%, 100% { transform: rotate(-1.6deg); } 25% { transform: translate(4px, -6px); } 50% { transform: rotate(1.6deg); } 75% { transform: translate(-4px, -3px); } }
+@keyframes bulb { 50% { opacity: .35; } }
+@keyframes wiggle { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes pulse { 50% { transform: scale(1.045); } }
+@keyframes flicker { from { transform: scaleY(.75); } to { transform: scaleY(1.15); } }
+@keyframes iris { from { clip-path: circle(0 at var(--ix, 50%) var(--iy, 60%)); } to { clip-path: circle(150vmax at var(--ix, 50%) var(--iy, 60%)); } }
+@keyframes beat { 50% { transform: scale(1.04); } }
+@keyframes flash { 50% { background: #fff; } }
+@keyframes say { 0%, 100% { transform: scale(0); } 15%, 80% { transform: none; } }
+@keyframes up { from { transform: translateY(110%); } }
+@keyframes letter { from { transform: translateY(-1.6em) scale(0) rotate(-50deg); opacity: 0; } }
+@keyframes bob { 50% { transform: translateY(-.07em); } }
+@keyframes lock { 40% { transform: scale(1.03, 1.14) rotate(-.6deg); } }
+@keyframes pop { from { transform: scale(0) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.03, 1.1) rotate(1deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="sky" aria-hidden="true">
+  <div id="rays"></div>
+  <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice"><circle cx="600" cy="430" r="215" fill="#fff0b3"/><circle cx="600" cy="430" r="175" fill="#ffe071"/></svg>
+  <div id="air"></div>
+  <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice">
+    <path fill="#a5dcb4" d="M0 470q160-90 330-20t330 10 300-30 240 30v240H0z"/>
+    <path fill="#5fbd97" d="M0 540q220-90 460-20t420-10 320-10v200H0z"/>
+    <path fill="#2f8f7b" d="M0 600q300-60 620-20t580-10v130H0z"/>
+    <g id="trees"></g>
+  </svg>
+</div>
+
+<div id="app">
+  <header>
+    <h1 id="title"></h1>
+    <nav>
+      <button class="b" id="bS">รายชื่อเด็ก</button>
+      <button class="b" id="bP">ตั้งค่า</button>
+      <button class="b" id="bW">ผู้โชคดี</button>
+      <button class="b" id="bX">แชร์</button>
+    </nav>
+    <div class="tools">
+      <button class="b" id="bM" aria-label="เสียง" title="เปิดหรือปิดเสียง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M17 9q2 3 0 6M20 6q4 6 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+      <button class="b" id="bF" aria-label="เต็มจอ" title="เต็มจอ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    </div>
+  </header>
+  <main id="stage"><div id="scene"></div></main>
+  <div id="foot">
+    <button id="prize"></button>
+    <button id="go">หมุนเลย!</button>
+    <div id="opts">
+      <label for="room">สุ่มจาก <select id="room"></select></label>
+      <label for="count">ครั้งละ <select id="count"><option value="1">1 คน</option><option value="3">3 คน</option><option value="5">5 คน</option><option value="10">10 คน</option><option value="20">20 คน</option></select></label>
+      <span id="pool"></span>
+    </div>
+  </div>
+</div>
+
+<div id="show" aria-hidden="true" hidden><div id="beam"></div><div id="hero"></div><div id="dance"></div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="res" role="dialog" aria-modal="true" aria-label="ผลการสุ่ม" tabindex="-1" hidden></div>
+
+<dialog id="dS" aria-labelledby="hS">
+  <h2 id="hS">รายชื่อเด็ก</h2>
+  <label class="drop"><b>เลือกไฟล์รายชื่อ</b>ไฟล์ Excel (.xlsx) หรือ CSV จะลากมาวางตรงนี้ก็ได้<input type="file" id="fileS" aria-label="เลือกไฟล์รายชื่อ" accept=".xlsx,.xls,.csv,.tsv,.txt,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/plain,application/octet-stream"></label>
+  <label for="names">หรือคัดลอกรายชื่อมาวางในช่องนี้ คนละบรรทัด</label>
+  <textarea id="names" class="text" spellcheck="false" placeholder="1&#9;ด.ช. ก้องภพ ใจดี&#9;ป.1/1&#10;2&#9;ด.ญ. ใบเตย แก้วใส&#9;ป.1/1"></textarea>
+  <div id="found" aria-live="polite"></div>
+  <p class="note">รายชื่อเก็บอยู่ในเครื่องนี้เท่านั้น ไม่ถูกส่งขึ้นอินเทอร์เน็ต</p>
+  <div class="acts"><button class="b sun" id="saveS">ใช้รายชื่อนี้</button><button class="b" id="clearS">ล้างช่อง</button><button class="b end" data-close>ปิด</button></div>
+</dialog>
+
+<dialog id="dP" aria-labelledby="hP">
+  <h2 id="hP">ตั้งค่า</h2>
+  <label for="totalIn">มีรางวัลพิเศษกี่รางวัล</label><input id="totalIn" class="text big" type="number" inputmode="numeric" min="1" max="9999">
+  <label for="titleIn">ชื่องาน</label><input id="titleIn" class="text" maxlength="80">
+  <label class="check"><input type="checkbox" id="optRepeat">คนที่ได้แล้ว มีสิทธิ์ถูกสุ่มอีก</label>
+  <label class="check"><input type="checkbox" id="optQuick">หมุนแบบเร็ว สำหรับแจกหลายรางวัล</label>
+  <label class="check"><input type="checkbox" id="optVoice"><span id="voiceText">อ่านชื่อผู้โชคดีออกเสียง</span></label>
+  <div class="acts"><button class="b sun end" data-close>เสร็จแล้ว</button></div>
+</dialog>
+
+<dialog id="dW" aria-labelledby="hW">
+  <h2 id="hW">ผู้โชคดีได้รางวัลพิเศษ</h2>
+  <p id="sumW" aria-live="polite"></p>
+  <div id="listW"></div>
+  <div class="acts"><button class="b sun" id="copyW">คัดลอกไปวางใน Excel</button><button class="b" id="csvW">บันทึกเป็น CSV</button><button class="b" id="resetW">ล้างผลการสุ่ม</button><button class="b end" data-close>ปิด</button></div>
+</dialog>
+
+<dialog id="dX" aria-labelledby="hX">
+  <h2 id="hX">แชร์ไปเครื่องอื่น</h2>
+  <div id="linkBox"><h3>ลิงก์แอป</h3><p id="link" class="link"></p><div class="acts"><button class="b" id="copyLink">คัดลอกลิงก์</button></div></div>
+  <h3>ย้ายข้อมูลงานนี้</h3>
+  <p>ไฟล์เดียวมีครบทั้งรายชื่อ จำนวนรางวัล และผลที่แจกไปแล้ว บันทึกจากเครื่องนี้ แล้วไปเปิดไฟล์ในแอปที่อีกเครื่อง</p>
+  <div class="acts"><button class="b sun" id="saveX">บันทึกเป็นไฟล์</button><button class="b" id="shareX">ส่งไฟล์ผ่านแอปอื่น</button></div>
+  <label class="drop"><b>เปิดไฟล์จากอีกเครื่อง</b>เลือกไฟล์ที่บันทึกไว้<input type="file" id="fileX" aria-label="เปิดไฟล์จากอีกเครื่อง"></label>
+  <div id="foundX" aria-live="polite"></div>
+  <p class="note">ผลการสุ่มไม่ซิงก์กันเอง ให้ใช้เครื่องเดียวตอนสุ่ม และในไฟล์มีชื่อเด็ก ส่งให้เฉพาะคนที่เกี่ยวข้อง</p>
+  <div class="acts"><button class="b end" data-close>ปิด</button></div>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const num = n => n.toLocaleString('en-US');
+const COLORS = ['#e8364f', '#ffb81f', '#2fa7c4', '#ff7fa5', '#7a5cc9', '#38b48b'];
+
+/* ==================== ภาพวาด ==================== */
+// เด็กในชุดแพะ who คือ 'boy' หรือ 'girl' จุด 0,0 อยู่ที่พื้นระหว่างเท้า
+const kid = who => {
+  const girl = who === 'girl', c = girl ? '#ff7fa5' : '#2fa7c4', dark = girl ? '#e0567f' : '#1f86a0', skin = '#fdcfa4', hair = '#3b2230', shade = '#f1dfd0';
+  const mirror = art => art + `<g transform="scale(-1 1)">${art}</g>`;
+  const arm = `<g class="arm"><path d="M-35-90L-62-126" stroke="#fff" stroke-width="25" stroke-linecap="round"/><circle cx="-71" cy="-138" r="11" fill="${skin}"/><path d="M-60-123L-67-132" stroke="#8a5a3c" stroke-width="26"/></g>`;
+  return `
+<path d="M-19-44v32" stroke="#fff" stroke-width="28" stroke-linecap="round"/><path d="M19-44v32" stroke="${shade}" stroke-width="28" stroke-linecap="round"/>
+<path d="M-34-13h29v9q0 6-6 6h-17q-6 0-6-6zM5-13h29v9q0 6-6 6H11q-6 0-6-6z" fill="#8a5a3c"/><path d="M-19.5-9V2M19.5-9V2" stroke="#5f3a26" stroke-width="2.5"/>
+${mirror(arm)}
+<path d="M-34-120Q-53-66-43-35 0-15 43-35 53-66 34-120z" fill="#fff"/><path d="M16-112h20Q53-66 43-35q-12 7-27 10 22-38 0-81z" fill="${shade}"/><ellipse cx="-3" cy="-56" rx="21" ry="24" fill="#ffeacf"/>
+${mirror(`<path d="M-48-184C-78-200-106-184-109-156-86-145-60-150-46-164z" fill="#fff"/><path d="M-57-180C-78-188-95-177-98-161-83-155-66-158-55-168z" fill="#ffb3bd"/>
+<path d="M-40-198C-64-222-66-252-46-272-47-248-34-230-12-218z" fill="#d79c69"/><path d="M-53-234l9-3.5M-55-249l6-1M-44-219l11-6" stroke="#a86f43" stroke-width="3.5" stroke-linecap="round"/>`)}
+<ellipse cx="0" cy="-160" rx="62" ry="58" fill="#fff"/><path d="M26-213A62 58 0 0 1 26-107Q82-160 26-213z" fill="${shade}"/>
+<g fill="#fff"><circle cx="-15" cy="-214" r="13"/><circle cx="3" cy="-219" r="15"/><circle cx="19" cy="-212" r="11"/></g>
+<ellipse cx="0" cy="-154" rx="50" ry="46" fill="${shade}"/><ellipse cx="0" cy="-153" rx="45" ry="41" fill="${skin}"/>
+${girl ? `<path d="M-45-150Q-46-194 0-194T45-150Q42-170 27-173 0-168-27-173-42-170-45-150z" fill="${hair}"/>
+${mirror(`<path d="M-44-158q-3 24 7 34 5-16-1-36z" fill="${hair}"/><path d="M-44-117C-66-120-78-98-68-76-52-68-42-84-40-104z" fill="${hair}"/>`)}
+<path d="M-24-155q-4 0-8-4M-25.5-150q-4 1-8-1M24-155q4 0 8-4M25.5-150q4 1 8-1" fill="none" stroke="${hair}" stroke-width="2.4" stroke-linecap="round"/>`
+    : `<path d="M-44-162Q-40-194 0-194T44-162q-8-13-19-9-5-10-14-4-8-9-17-1-8-8-16 1-12-3-22 13z" fill="${hair}"/><path d="M-25-164q7-5 13-2M12-166q6-3 13 2" fill="none" stroke="${hair}" stroke-width="3" stroke-linecap="round"/>`}
+<g class="eye"><ellipse cx="-18" cy="-150" rx="7.5" ry="9" fill="${hair}"/><ellipse cx="18" cy="-150" rx="7.5" ry="9" fill="${hair}"/><g fill="#fff"><circle cx="-15.5" cy="-153.5" r="3"/><circle cx="20.500" cy="-153.5" r="3"/><circle cx="-20" cy="-146" r="1.6"/><circle cx="16" cy="-146" r="1.6"/></g></g>
+<g fill="#ff9a9a" opacity=".75"><ellipse cx="-31" cy="-136" rx="8" ry="5.5"/><ellipse cx="31" cy="-136" rx="8" ry="5.5"/></g>
+<path d="M-11-137q11 4 22 0-1 17-11 17t-11-17z" fill="#9b2c3f"/><path d="M-6-124q6-6 12 0-3 4-6 4t-6-4z" fill="#ff8a94"/>
+<path d="M-39-112q39 23 78 0l4 16q-43 23-86 0z" fill="${c}"/><path d="M13-98l21-4 7 34-19 5z" fill="${dark}"/>
+${girl ? mirror(`<path d="M-45-116l-15-9v18zM-45-116l13-9v18z" fill="${c}"/><circle cx="-45" cy="-116" r="4.500" fill="${dark}"/>`) : ''}
+<path d="M-10-111q10 7 20 0L1-88z" fill="#fff"/><circle cx="0" cy="-80" r="8.500" fill="#ffd83d"/><path d="M-6-79H6M0-79v6" stroke="#a86f00" stroke-width="2.200" stroke-linecap="round"/>`.replace(/(\.\d)00/g, '$1');
+};
+const kidSvg = (who, cls = '') => `<svg class="${cls}" viewBox="-110 -280 220 285">${kid(who)}</svg>`;
+const smallCap = (r, c) => `<path d="M${-r} 0a${r} ${r} 0 0 0 ${2 * r} 0z" fill="#fff8e7"/><path class="lid" d="M${-r} 0a${r} ${r} 0 0 1 ${2 * r} 0z" fill="${c}"/><path d="M${-r} 0h${2 * r}" stroke="#4a1532" stroke-opacity=".3" stroke-width="${r * .12}"/><path d="M${-r * .6} ${-r * .3}q${r * .12} ${-r * .35} ${r * .45} ${-r * .42}" fill="none" stroke="#fff" stroke-width="${r * .15}" stroke-linecap="round"/>`;
+const bigCap = c => `<svg id="cap" viewBox="-100 -100 200 200"><path class="flame" d="M-46 84Q-52 150 0 205 52 150 46 84z" fill="#ffb81f"/><path class="flame" d="M-24 88q-2 40 24 72 26-32 24-72z" fill="#fff3c4"/><g class="bottom"><path d="M-96 0a96 96 0 0 0 192 0z" fill="#fff8e7"/><path d="M40 86A96 96 0 0 0 96 0H70q0 50-30 86z" fill="#f1dccb"/></g><g class="top"><path d="M-96 0a96 96 0 0 1 192 0z" fill="${c}"/><path d="M-62-32q12-32 44-42" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M-100-6h200V8h-200z" fill="#4a1532"/></g></svg>`;
+
+const STAR = '<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffd83d" stroke="#d99a10" stroke-width="3" stroke-linejoin="round" d="M32 5l8.5 17 18.5 2.7-13.4 13 3.2 18.5L32 47.5l-16.8 8.7 3.2-18.5L5 24.7 23.5 22z"/><g fill="#4a1532"><circle cx="25.5" cy="31" r="2.8"/><circle cx="38.5" cy="31" r="2.8"/></g><path fill="none" stroke="#4a1532" stroke-width="2.6" stroke-linecap="round" d="M27 37.5q5 5 10 0"/></svg>';
+$('prize').innerHTML = `${STAR}<span><b>รางวัลพิเศษ</b><span id="left"></span></span>`;
+
+$('air').innerHTML =
+  [[6, 22, 15, 14], [73, 17, 17, 19], [20, 46, 9, 17], [70, 48, 9.5, 12]].map(([x, y, w, t], i) =>
+    `<div class="cloud" style="left:${x}%;top:${y}%;width:clamp(70px,${w}vw,260px);animation-duration:${t}s;animation-delay:${-i * 5}s"><svg viewBox="-19 -34 182 76"><path fill="#fff" d="M0 40a26 26 0 0 1 8-50 44 44 0 0 1 82-12 32 32 0 0 1 46 22 21 21 0 0 1 0 40z"/><path fill="#ffe0d6" d="M0 40a26 26 0 0 1-17-18q60 14 170-2a21 21 0 0 1-17 20z"/></svg></div>`).join('') +
+  [5, 16, 82, 93].map((x, i) =>
+    `<div class="balloon" style="left:${x}%;animation-delay:${-i * 4.7 - 2}s"><svg viewBox="-38 -44 76 168"><path d="M0 36q14 40-4 84" fill="none" stroke="#4a1532" stroke-opacity=".5" stroke-width="2"/><path fill="${COLORS[i]}" d="M0 38C-50 8-36-42 0-42S50 8 0 38l7 9H-7z"/><ellipse cx="-13" cy="-19" rx="6" ry="11" fill="#fff" opacity=".5"/></svg></div>`).join('');
+$('trees').innerHTML = [[70, 590, 1], [165, 580, .7], [1040, 575, .8], [1135, 580, 1.1]].map(([x, y, s]) =>
+  `<g transform="translate(${x} ${y}) scale(${s})"><path fill="#7a4a3a" d="M-7-20H7V8H-7z"/><path fill="#1f7466" d="M0-125l48 62H28l32 48H-60l32-48h-20z"/><path fill="#175c51" d="M0-125l48 62H28l32 48H8z"/><path fill="#ffd83d" d="M0-146l6 14 15 1-12 9 4 15-13-8-13 8 4-15-12-9 15-1z"/><circle cx="-14" cy="-52" r="6" fill="#ff7fa5"/><circle cx="14" cy="-36" r="6" fill="#ffd83d"/><circle cx="4" cy="-78" r="5" fill="#e8364f"/></g>`).join('');
+
+const layer = (attrs, art) => `<div ${attrs}><svg viewBox="0 0 760 600">${art}</svg></div>`;
+$('scene').innerHTML =
+  layer('class="layer" aria-hidden="true"', `<path d="M-60 8Q380 148 820 8" fill="none" stroke="#4a1532" stroke-width="3"/>${Array.from({length: 13}, (_, i) => {
+    const t = i / 12;
+    return `<g transform="translate(${-60 + 880 * t} ${8 + 280 * t * (1 - t)})"><path class="flag" style="animation-delay:${-i * .3}s" d="M-19 0h38L0 40z" fill="${COLORS[i % 6]}"/></g>`;
+  }).join('')}<g fill="#17594c" opacity=".38"><ellipse cx="380" cy="580" rx="190" ry="15"/><ellipse cx="110" cy="580" rx="62" ry="9"/><ellipse cx="650" cy="580" rx="62" ry="9"/></g>`) +
+  layer('class="layer" id="machine" role="img" aria-label="ตู้กาชาปองปีใหม่"', `
+    <path fill="#b81f3d" d="M258 560h54v22h-54zM448 560h54v22h-54z"/>
+    <g class="tap" id="tapMachine">
+    <circle cx="380" cy="205" r="168" fill="#fff8e7" opacity=".55"/><g id="caps"></g>
+    <path fill="#e8364f" d="M250 345h260l26 206q2 18-16 18H240q-18 0-16-18z"/><path fill="#b81f3d" d="M478 345h32l26 206q2 18-16 18h-30q12-110-12-224z"/>
+    <circle cx="380" cy="205" r="168" fill="none" stroke="#fff" stroke-width="9"/><path d="M250 165q24-78 96-98" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" opacity=".85"/><circle cx="240" cy="205" r="8" fill="#fff" opacity=".85"/>
+    <path fill="#ffb81f" d="M300 53q80-38 160 0l-9 17q-71-30-142 0z"/><circle cx="380" cy="24" r="15" fill="#ffd83d"/>
+    <rect x="234" y="337" width="292" height="24" rx="12" fill="#ffb81f"/><g fill="#fff8d0">${Array.from({length: 10}, (_, i) => `<circle class="bulb" cx="${254 + i * 28}" cy="349" r="6.5"/>`).join('')}</g>
+    <rect x="252" y="374" width="256" height="50" rx="14" fill="#4a1532"/><text id="led" x="380" y="407" text-anchor="middle" fill="#ffd83d" font-weight="500"></text>
+    <circle cx="312" cy="494" r="43" fill="#fff8e7"/><g id="crank"><circle cx="312" cy="494" r="33" fill="#ffb81f"/><rect x="303" y="456" width="18" height="76" rx="9" fill="#4a1532"/></g>
+    <path d="M392 548v-54a46 46 0 0 1 92 0v54z" fill="#7d1230"/><g id="drop" opacity="0">${smallCap(26, '#ffb81f')}</g><rect x="384" y="543" width="108" height="15" rx="7" fill="#fff8e7"/>
+    </g>`) +
+  layer('class="layer hop" style="transform-origin:14.5% 96%" aria-hidden="true"', `<g class="tap" id="kid1" transform="translate(110 578)">${kid('boy')}</g>`) +
+  layer('class="layer hop two" style="transform-origin:85.5% 96%" aria-hidden="true"', `<g class="tap" id="kid2" transform="translate(650 578)">${kid('girl')}</g>`) +
+  layer('class="layer" aria-hidden="true"', `<g id="sayAt"><g id="say"><path fill="#fff" d="M-8-46h100a16 16 0 0 1 16 16v22a16 16 0 0 1-16 16H18L-10 26l4-20a16 16 0 0 1-16-14v-22a16 16 0 0 1 14-16z"/><text x="42" y="-10" text-anchor="middle" font-size="24" font-weight="600" fill="#4a1532">เย้!</text></g></g>`);
+
+/* ==================== ข้อมูล ==================== */
+const KEY = 'newyear-draw-v1', APP = 'newyear-draw', PRIZE = 'รางวัลพิเศษ';
+const now = new Date(), year = now.getFullYear() + (now.getMonth() > 5 ? 1 : 0) + 543;
+const LEVELS = [['เตรียมอนุบาล', 'เตรียมอนุบาล'], ['อ.', 'อนุบาล'], ['ป.', 'ประถม'], ['ม.', 'มัธยม']];
+
+// รหัสเด็กมาจากชื่อกับชั้น อัปรายชื่อซ้ำแล้วผลเดิมจึงยังตรงคน
+function withIds(list) {
+  const seen = {};
+  return list.map(s => {
+    const name = s.name.slice(0, 120), room = s.room.slice(0, 60), key = name + '|' + room;
+    seen[key] = (seen[key] || 0) + 1;
+    return {name, room, id: seen[key] > 1 ? key + '#' + seen[key] : key};
+  });
+}
+const toTotal = v => Math.max(1, Math.min(9999, Math.floor(+v) || 1));
+function fresh() {
+  const first = 'ใบเตย ก้องภพ ข้าวหอม ต้นกล้า น้ำใส ภูผา มะลิ ตะวัน ปลายฟ้า ธนกร ขวัญข้าว ปกป้อง'.split(' '), last = 'ใจดี แก้วใส สุขสันต์ รักเรียน ยิ้มแย้ม'.split(' ');
+  return {
+    title: 'จับรางวัลปีใหม่ ' + year, sample: true, total: 10,
+    students: withIds(Array.from({length: 60}, (_, i) => ({name: `${i % 2 ? 'ด.ช.' : 'ด.ญ.'} ${first[i % 12]} ${last[i % 5]}`, room: `ป.${i % 6 + 1}/${Math.floor(i / 6) % 2 + 1}`}))),
+    wins: [], absent: [], repeat: false, voice: true, quick: false, sound: true
+  };
+}
+// ข้อมูลที่อ่านจากไฟล์หรือจากเครื่อง ต้องผ่านตรงนี้ก่อนใช้
+function clean(o) {
+  if (!o || !Array.isArray(o.students)) return null;
+  const keys = new Set(), keep = k => { if (!k || keys.has(k)) k = uid(); keys.add(k); return k; };
+  const text = (v, max) => String(v ?? '').slice(0, max), objects = a => (Array.isArray(a) ? a : []).filter(x => x && typeof x === 'object');
+  return {
+    title: text(o.title, 80) || 'จับรางวัลปีใหม่', sample: !!o.sample, total: toTotal(o.total),
+    students: withIds(objects(o.students).map(s => ({name: text(s.name, 120), room: text(s.room, 60)})).filter(s => s.name)),
+    wins: objects(o.wins).map(w => ({k: keep(text(w.k, 20)), sid: text(w.sid, 300), name: text(w.name, 120), room: text(w.room, 60)})),
+    absent: (Array.isArray(o.absent) ? o.absent : []).map(a => text(a, 300)),
+    repeat: !!o.repeat, voice: o.voice !== false, quick: !!o.quick, sound: o.sound !== false
+  };
+}
+let S = fresh(), busy = false, stored = true;
+const pack = () => ({app: APP, ...S, students: S.students.map(({name, room}) => ({name, room}))});
+function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); stored = true; } catch { stored = false; } }
+function load() { try { S = clean(JSON.parse(localStorage.getItem(KEY))) || S; } catch { /* เปิดครั้งแรก หรืออ่านไม่ได้ ใช้ตัวอย่าง */ } }
+
+const left = () => Math.max(0, S.total - S.wins.length);
+function inRoom(s) {
+  const v = $('room').value;
+  return !v || (v.startsWith('level:') ? s.room.startsWith(v.slice(6)) : s.room === v || s.room.startsWith(v + '/'));
+}
+function pool() {
+  const out = new Set(S.absent);
+  if (!S.repeat) S.wins.forEach(w => out.add(w.sid));
+  return S.students.filter(s => !out.has(s.id) && inRoom(s));
+}
+// สุ่มด้วยตัวสุ่มของระบบ และตัดเศษทิ้งให้ทุกคนมีโอกาสเท่ากันจริง
+function random(n) {
+  const limit = 2 ** 32 - 2 ** 32 % n, a = new Uint32Array(1);
+  do crypto.getRandomValues(a); while (a[0] >= limit);
+  return a[0] % n;
+}
+function pick(n, skip = []) {
+  const from = pool().filter(s => !skip.includes(s.id)), out = [];
+  while (n-- > 0 && from.length) out.push(from.splice(random(from.length), 1)[0]);
+  return out;
+}
+const levelOf = r => { const i = LEVELS.findIndex(([p]) => r.startsWith(p)); return i < 0 ? 9 : i; };
+const byRoom = (a, b) => levelOf(a) - levelOf(b) || a.localeCompare(b, 'th', {numeric: true});
+
+/* ==================== หน้าจอหลัก ==================== */
+function render() {
+  const n = pool().length, l = left();
+  $('title').textContent = S.title;
+  $('left').textContent = l ? `เหลือ ${num(l)} จาก ${num(S.total)} รางวัล` : `แจกครบ ${num(S.total)} รางวัลแล้ว`;
+  $('bM').setAttribute('aria-pressed', S.sound);
+  $('bS').classList.toggle('sun', S.sample);
+  $('go').disabled = busy || !n || !l;
+  $('go').textContent = !l ? 'แจกครบแล้ว' : !n ? 'ไม่มีชื่อให้สุ่ม' : 'หมุนเลย!';
+  if (!busy) led(l ? PRIZE : 'สวัสดีปีใหม่');
+  save();
+  $('pool').innerHTML = !stored ? 'เครื่องนี้บันทึกข้อมูลไม่ได้ ผลจะหายเมื่อปิดหน้านี้'
+    : (S.sample ? '<button id="useReal">นี่คือรายชื่อตัวอย่าง อัปรายชื่อจริง</button>' : '') + `<span>มีสิทธิ์ ${num(n)} คน</span>`;
+  if ($('useReal')) $('useReal').onclick = openStudents;
+}
+function renderRooms() {
+  const keep = $('room').value, names = [...new Set(S.students.map(s => s.room).filter(Boolean))].sort(byRoom), opts = [['', 'ทั้งโรงเรียน']];
+  const levels = LEVELS.filter(([p]) => names.some(r => r.startsWith(p)));
+  if (levels.length > 1) levels.forEach(([p, t]) => opts.push(['level:' + p, t + 'ทุกชั้น']));
+  const done = new Set();
+  for (const r of names) {
+    const grade = r.split('/')[0];
+    if (!done.has(grade) && names.some(x => x.startsWith(grade + '/'))) opts.push([grade, grade + ' ทุกห้อง']);
+    else if (grade === r) opts.push([r, r]);
+    done.add(grade);
+    if (grade !== r) opts.push([r, r]);
+  }
+  $('room').innerHTML = opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  $('room').value = opts.some(([v]) => v === keep) ? keep : '';
+}
+function led(text) {
+  const wide = text.replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, '').length;
+  $('led').textContent = text;
+  $('led').setAttribute('font-size', Math.min(23, 400 / Math.max(1, wide)));
+}
+
+/* ==================== เสียง ====================
+   สังเคราะห์สดทั้งหมด ไม่มีไฟล์ให้โหลด เสียงของโชว์วิ่งผ่าน stage จึงหยุดพร้อมกันได้ตอนกดไปต่อ
+   ทุกฟังก์ชันรับเวลา at เป็นวินาทีนับจากตอนนี้ */
+let ac = null, volume, hall, stage, noise, clapping, rolling;
+function makeSamples() { // เสียงที่ต้องคำนวณนาน ทำไว้ตั้งแต่เปิดหน้า จะได้ไม่กระตุกตอนกดหมุนครั้งแรก
+  if (noise) return;
+  const rate = 44100, make = (channels, seconds, fill) => { const b = new AudioBuffer({numberOfChannels: channels, length: rate * seconds, sampleRate: rate}); for (let c = 0; c < channels; c++) fill(b.getChannelData(c)); return b; };
+  clapping = make(2, 5, d => { // ปรบมือ 500 ครั้งซ้อนกัน
+    for (let i = 0; i < 500; i++) {
+      const from = Math.floor(Math.random() * (d.length - 3000)), fade = rate * (.004 + Math.random() * .009), size = .15 + .5 * Math.random() ** 2, soft = .3 + Math.random() * .5;
+      for (let j = 0, y = 0; j < fade * 4 && j < 3000; j++) { y += soft * ((Math.random() * 2 - 1) * Math.exp(-j / fade) - y); d[from + j] += y * size; }
+    }
+  });
+  rolling = make(1, 2, d => { // รัวกลอง 48 ไม้ในสองวินาที เล่นวนต่อกันได้
+    for (let hit = 0; hit < 48; hit++) {
+      const from = Math.floor((hit / 24 + Math.random() * .006) * rate), size = (hit % 2 ? .75 : 1) * (.8 + Math.random() * .3);
+      for (let j = 0, y = 0; j < 4000; j++) {
+        const t = j / rate, n = Math.random() * 2 - 1;
+        y += .5 * (n - y);
+        d[(from + j) % d.length] += size * ((n - y * .5) * .5 * Math.exp(-t / .02) + Math.sin(1160 * t) * .4 * Math.exp(-t / .025));
+      }
+    }
+  });
+  noise = make(1, 2, d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; });
+}
+setTimeout(() => { try { makeSamples(); } catch { /* เบราว์เซอร์เก่า ไม่มีเสียง */ } }, 400);
+function audio() {
+  if (!S.sound) return null;
+  try {
+    if (!ac) {
+      makeSamples();
+      const a = new (window.AudioContext || window.webkitAudioContext)(), limit = a.createDynamicsCompressor(), wet = a.createGain(), master = a.createGain();
+      const room = a.createBuffer(2, Math.ceil(a.sampleRate * 1.4), a.sampleRate); // เสียงก้องแบบหอประชุม
+      for (const c of [0, 1]) { const d = room.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.5; }
+      limit.threshold.value = -14; limit.ratio.value = 10; limit.release.value = .2; master.gain.value = .85; // กันเสียงแตกตอนหลายเสียงมาพร้อมกัน
+      volume = a.createGain(); volume.connect(limit).connect(master).connect(a.destination);
+      hall = a.createConvolver(); hall.buffer = room; wet.gain.value = .22; hall.connect(wet).connect(volume);
+      ac = a; newStage();
+    }
+    if (ac.state !== 'running') ac.resume();
+    return ac;
+  } catch { return null; }
+}
+function newStage() { stage = ac.createGain(); stage.connect(volume); stage.connect(hall); }
+function quiet() {
+  if (!ac) return;
+  const old = stage;
+  old.gain.setTargetAtTime(0, ac.currentTime, .07);
+  setTimeout(() => old.disconnect(), 500);
+  newStage();
+}
+
+const hz = n => 440 * 2 ** ((n - 69) / 12); // เลขโน้ต 60 คือโดกลาง
+function tone(freq, at, len, {type = 'sine', vol = .2, to = 0, cut = 0, wobble = 0, rate = 6} = {}) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + .02 + at, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+  if (wobble) { const l = a.createOscillator(), d = a.createGain(); l.frequency.value = rate; d.gain.value = wobble; l.connect(d).connect(o.frequency); l.start(t); l.stop(t + len); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+  let end = o;
+  if (cut) { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; end = o.connect(f); }
+  end.connect(g).connect(stage); o.start(t); o.stop(t + len);
+}
+function hiss(at, len, {vol = .12, type = 'bandpass', freq = 1800, to = 0} = {}) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + .02 + at, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = noise; s.loop = true; f.type = type; f.frequency.setValueAtTime(freq, t);
+  if (to) f.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+  s.connect(f).connect(g).connect(stage); s.start(t, Math.random()); s.stop(t + len);
+}
+
+/* ---------- เครื่องดนตรี ---------- */
+const mallet = (n, at, vol = .2) => { tone(hz(n), at, .34, {vol}); tone(hz(n) * 4, at, .07, {vol: vol * .35}); };
+const bell = (n, at, vol = .14, len = .8) => { tone(hz(n), at, len, {vol}); tone(hz(n) * 2.76, at, len * .35, {vol: vol * .3}); tone(hz(n) * 5.4, at, len * .12, {vol: vol * .12}); };
+const kick = (at, vol = .45) => tone(150, at, .17, {vol, to: 45});
+const snare = (at, vol = .2) => { hiss(at, .13, {vol, type: 'highpass', freq: 1800}); tone(200, at, .07, {vol: vol * .7, to: 140}); };
+const hat = (at, vol = .08) => hiss(at, .045, {vol, type: 'highpass', freq: 7500});
+const crash = (at, vol = .3) => hiss(at, 2.2, {vol, type: 'highpass', freq: 4200});
+const timpani = (n, at, vol = .45) => { tone(hz(n) * 1.06, at, .9, {vol, to: hz(n)}); hiss(at, .08, {vol: vol * .4, type: 'lowpass', freq: 400}); };
+const clop = (at, vol = .25) => tone(1050, at, .06, {type: 'triangle', vol, to: 620});
+const boing = (at, vol = .3) => tone(170, at, .36, {type: 'triangle', vol, to: 330, wobble: 40, rate: 22});
+function brass(n, at, len, vol) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + .02 + at, f = hz(n), bright = a.createBiquadFilter(), g = a.createGain(), shake = a.createOscillator(), depth = a.createGain();
+  bright.type = 'lowpass'; bright.frequency.setValueAtTime(f * 1.5, t); bright.frequency.linearRampToValueAtTime(f * 8, t + .05); bright.frequency.linearRampToValueAtTime(f * 4.5, t + len);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .025); g.gain.linearRampToValueAtTime(vol * .75, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len);
+  shake.frequency.value = 5.5; depth.gain.setValueAtTime(0, t + Math.min(.25, len)); depth.gain.linearRampToValueAtTime(f * .008, t + Math.max(.5, len));
+  shake.connect(depth); shake.start(t); shake.stop(t + len);
+  for (const detune of [-6, 6]) { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = detune; depth.connect(o.frequency); o.connect(bright); o.start(t); o.stop(t + len); }
+  bright.connect(g).connect(stage);
+}
+
+/* ---------- เพลง ---------- */
+const CHORDS = {C: [48, 60, 64, 67], A: [45, 60, 64, 69], F: [41, 60, 65, 69], G: [43, 59, 62, 67]};
+const TUNES = {C: [84, 79, 76, 79, 84, 86, 88, 84], A: [81, 84, 88, 84, 81, 84, 88, 84], F: [81, 84, 89, 84, 81, 84, 86, 84], G: [83, 86, 91, 86, 83, 86, 89, 91]};
+// วงสวนสนุก: ระนาด เบส แอ็กคอร์เดียน กลอง ตัวอักษรละหนึ่งห้องเพลง คืนความยาวเป็นวินาที แม้ตอนปิดเสียง
+function band(bars, {key = 0, at = 0, beat = .38, rush = 1, vol = 1, rising = false} = {}) {
+  let t = at;
+  [...bars].forEach((c, b) => {
+    const [root, ...chord] = CHORDS[c];
+    bell(TUNES[c][0] + key + 12, t, .07 * vol);
+    for (let i = 0; i < 4; i++) {
+      const half = beat / 2;
+      mallet(TUNES[c][i * 2] + key, t, .2 * vol); mallet(TUNES[c][i * 2 + 1] + key, t + half, .15 * vol);
+      tone(hz(root + key + (i % 2 ? 7 : 0)), t, .22, {type: 'triangle', vol: .3 * vol, cut: 600});
+      for (const n of chord) tone(hz(n + key), t + half, .12, {type: 'square', vol: .03 * vol, cut: 2200});
+      kick(t, .4 * vol); hat(t + half, .09 * vol);
+      if (i % 2) snare(t, .15 * vol);
+      if (rising && b === bars.length - 1) {
+        hat(t + half * .5, .07 * vol); hat(t + half * 1.5, .07 * vol);
+        if (i === 3) for (let k = 0; k < 4; k++) snare(t + k * half / 2, (.1 + k * .05) * vol);
+      }
+      t += beat; beat *= rush;
+    }
+  });
+  return t - at;
+}
+function fanfare(key = 0) { // แตรฉลอง
+  const u = .15, low = {67: [64, 60], 72: [67, 64], 76: [72, 67], 79: [76, 72, 67, 60]};
+  for (const [at, n, len] of [[0, 67, 1], [1, 67, 1], [2, 67, 1], [3, 72, 2.7], [6, 67, 1], [7, 72, 1], [8, 76, 1], [9, 79, 6.5]]) {
+    brass(n + key, at * u, len * u * .95, .13);
+    for (const m of low[n]) brass(m + key, at * u, len * u * .95, .055);
+    timpani((n === 67 ? 43 : 48) + key, at * u, n === 67 ? .25 : .45);
+  }
+  crash(3 * u, .2); crash(9 * u, .32);
+  [84, 88, 91, 96].forEach((n, i) => bell(n + key, (9 + i * .5) * u, .12, 1.4));
+  return 15.5 * u;
+}
+function celebrate(key = 0) { // เพลงฉลองสั้นๆ จบด้วยแทดา
+  const len = band('CFGC', {key, beat: .34, vol: .7});
+  for (const n of [60, 64, 67, 72]) brass(n + key, len, .7, .07);
+  bell(96 + key, len, .14, 1.2); crash(len, .2); timpani(48 + key, len, .4);
+}
+function drumroll(len) { // รัวกลองดังและเร็วขึ้นเรื่อยๆ ตลอด len วินาที คืนฟังก์ชันสำหรับหยุด
+  const a = audio(); if (!a) return () => {};
+  const t = a.currentTime, s = a.createBufferSource(), swell = a.createGain();
+  s.buffer = rolling; s.loop = true;
+  s.playbackRate.setValueAtTime(.85, t); s.playbackRate.linearRampToValueAtTime(1.2, t + len);
+  swell.gain.setValueAtTime(.1, t); swell.gain.linearRampToValueAtTime(.65, t + len);
+  s.connect(swell).connect(stage); s.start(t); s.stop(t + len + 5);
+  return () => { const end = ac.currentTime; swell.gain.cancelScheduledValues(end); swell.gain.setTargetAtTime(0, end, .015); s.stop(end + .15); };
+}
+
+/* ---------- เสียงเอฟเฟกต์ ---------- */
+const tap = () => mallet(84, 0, .16);
+const yes = () => { mallet(79, 0, .2); mallet(84, .1, .2); mallet(88, .2, .2); };
+const pop = () => { tone(180, 0, .22, {vol: .45, to: 950}); hiss(0, .1, {vol: .25, freq: 1300}); };
+const thud = () => { tone(140, 0, .28, {vol: .6, to: 45}); hiss(0, .12, {vol: .35, type: 'lowpass', freq: 500}); };
+const sparkle = (n = 5, at = 0, gap = .05, vol = .06) => { for (let i = 0; i < n; i++) bell([84, 86, 88, 91, 93][i % 5] + 12 * Math.min(1, Math.floor(i / 5) % 3), at + i * gap, vol, .4); };
+const launch = () => tone(420, 0, .75, {vol: .05, to: 1900, wobble: 25, rate: 18});
+function boom() {
+  hiss(0, .8, {vol: .5, type: 'lowpass', freq: 600, to: 90}); tone(95, 0, .5, {vol: .4, to: 38});
+  for (let i = 0; i < 9; i++) hiss(.12 + Math.random() * .6, .025, {vol: .04 + Math.random() * .1, type: 'highpass', freq: 5000});
+}
+function applaud(len = 5, at = .2) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + at, s = a.createBufferSource(), g = a.createGain();
+  s.buffer = clapping; s.loop = true;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.1, t + .4); g.gain.setValueAtTime(1.1, t + len * .55); g.gain.linearRampToValueAtTime(0, t + len);
+  s.connect(g).connect(stage); s.start(t, Math.random() * 4); s.stop(t + len);
+}
+// เสียงเด็กเฮ "เย้!" หลายคนพร้อมกัน เสียงแหลมผ่านรูปปากที่เปลี่ยนจากอีเป็นเอ แล้วเสียงตกลงท้ายคำ
+function cheer(at = 0, many = 10, vol = .9) {
+  const a = audio(); if (!a) return;
+  const out = a.createGain(); out.gain.value = vol / Math.sqrt(many); out.connect(stage);
+  for (let i = 0; i < many; i++) {
+    const t = a.currentTime + .02 + at + Math.random() * .1, len = .6 + Math.random() * .55, f = 320 + Math.random() * 150;
+    const o = a.createOscillator(), shake = a.createOscillator(), depth = a.createGain(), breath = a.createBufferSource(), air = a.createGain(), g = a.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.28, t + .14); o.frequency.linearRampToValueAtTime(f * 1.2, t + len * .5); o.frequency.linearRampToValueAtTime(f * .82, t + len);
+    shake.frequency.value = 5 + Math.random() * 2.5; depth.gain.value = f * .015; shake.connect(depth).connect(o.frequency);
+    breath.buffer = noise; breath.loop = true; air.gain.value = .12; breath.connect(air);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.8, t + .05); g.gain.setValueAtTime(.8, t + len * .5); g.gain.linearRampToValueAtTime(0, t + len);
+    for (const [from, to, q, v] of [[380, 720, 5, 1], [3000, 2450, 9, .6], [3800, 3550, 9, .35]]) {
+      const mouth = a.createBiquadFilter(), w = a.createGain();
+      mouth.type = 'bandpass'; mouth.Q.value = q; mouth.frequency.setValueAtTime(from, t); mouth.frequency.linearRampToValueAtTime(to, t + .15); w.gain.value = v;
+      o.connect(mouth); air.connect(mouth); mouth.connect(w).connect(g);
+    }
+    g.connect(out);
+    for (const n of [o, shake, breath]) { n.start(t); n.stop(t + len); }
+  }
+}
+
+/* ---------- อ่านชื่อ ---------- */
+const thaiVoice = () => { try { return speechSynthesis.getVoices().find(v => /^th/i.test(v.lang)); } catch { return null; } };
+thaiVoice(); // บางเบราว์เซอร์เริ่มโหลดเสียงตอนถูกถามครั้งแรก
+let said; // เก็บไว้ไม่ให้เบราว์เซอร์ทิ้งก่อนอ่านจบ
+const hush = () => { try { speechSynthesis.cancel(); } catch { /* ไม่มีเสียงอ่าน */ } };
+// อ่านชื่อจบแล้วค่อยเริ่มเพลง จะได้ไม่กลบกัน ถ้าเครื่องไม่มีเสียงไทยก็เริ่มเพลงเลย
+function speak(w, then) {
+  const voice = S.voice && S.sound && thaiVoice();
+  if (!voice) return then();
+  const name = w.name.replace(/ด\.\s*ช\./, 'เด็กชาย ').replace(/ด\.\s*ญ\./, 'เด็กหญิง '), room = w.room.replace('ป.', 'ปอ ').replace('ม.', 'มอ ').replace('อ.', 'อนุบาล ').replace('/', ' ทับ ');
+  const u = new SpeechSynthesisUtterance(`${name}${room ? ' ชั้น ' + room : ''} ได้รับ${PRIZE} ขอแสดงความยินดีด้วย`);
+  u.voice = voice; u.lang = voice.lang; u.rate = .9; u.onend = u.onerror = then; said = u;
+  hush(); speechSynthesis.speak(u);
+}
+
+/* ==================== แคปซูลกลิ้งในตู้ ==================== */
+const GLOBE = 162, BALL = 22;
+const balls = Array.from({length: 27}, (_, i) => ({x: (i % 7 - 3) * 42, y: -40 + Math.floor(i / 7) * 42, vx: 0, vy: 0, a: i * 50}));
+$('caps').innerHTML = balls.map((_, i) => `<g>${smallCap(BALL, COLORS[i % 6])}</g>`).join('');
+const ballEls = [...$('caps').children];
+let stir = false, awake = 0;
+function step() {
+  for (const b of balls) {
+    b.vy += .35;
+    if (stir) { b.vx += (Math.random() - .5) * 3.5 - b.y * .012; b.vy += (Math.random() - .5) * 3 + b.x * .012 - (b.y > 60 ? 2.6 * Math.random() : 0); }
+    b.vx *= .985; b.vy *= .985;
+    const speed = Math.hypot(b.vx, b.vy);
+    if (speed > 15) { b.vx *= 15 / speed; b.vy *= 15 / speed; }
+    b.x += b.vx; b.y += b.vy; b.a += b.vx * 2.5;
+  }
+  for (let k = 0; k < 4; k++) {
+    for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+      const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01;
+      if (d >= 2 * BALL) continue;
+      const nx = dx / d, ny = dy / d, o = (2 * BALL - d) / 2, v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+      if (v < 0) { a.vx += v * nx * .75; a.vy += v * ny * .75; b.vx -= v * nx * .75; b.vy -= v * ny * .75; }
+    }
+    for (const b of balls) {
+      const d = Math.hypot(b.x, b.y), max = GLOBE - BALL;
+      if (d <= max) continue;
+      const nx = b.x / d, ny = b.y / d, v = b.vx * nx + b.vy * ny;
+      b.x = nx * max; b.y = ny * max;
+      if (v > 0) { b.vx -= 1.5 * v * nx; b.vy -= 1.5 * v * ny; }
+    }
+  }
+}
+const placeBalls = () => balls.forEach((b, i) => ballEls[i].setAttribute('transform', `translate(${(380 + b.x).toFixed(1)} ${(205 + b.y).toFixed(1)}) rotate(${b.a.toFixed(1)})`));
+for (let i = 0; i < 300; i++) step();
+placeBalls();
+
+/* ==================== คอนเฟตตีและพลุ ==================== */
+const canvas = $('fx'), ctx = canvas.getContext('2d');
+let bits = [], rockets = [], raf = 0, last = 0, lag = 0;
+function sizeCanvas() {
+  const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, Math.sqrt(2.5e6 / (w * h)));
+  canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+sizeCanvas();
+function bit(x, y, vx, vy, kind, life = 170, color) {
+  if (bits.length < 900) bits.push({x, y, vx, vy, kind, life, color: color || [...COLORS, '#ffd83d', '#fff'][Math.floor(Math.random() * 8)], s: 6 + Math.random() * 9, a: Math.random() * 6, w: (Math.random() - .5) * .3});
+}
+function cannon(n = 90) {
+  if (calm) return;
+  const w = innerWidth, h = innerHeight;
+  for (let i = 0; i < n; i++) for (const side of [0, 1]) {
+    const a = .75 + Math.random() * .7, v = (9 + Math.random() * 15) * Math.sqrt(h / 800);
+    bit(side * w, h * .9, (side ? -1 : 1) * Math.cos(a) * v * (w > 700 ? 1.3 : .6), -Math.sin(a) * v, i % 5 ? 'paper' : 'star');
+  }
+  hiss(0, .35, {vol: .3, type: 'lowpass', freq: 900, to: 200}); wake();
+}
+function burst(x, y, n = 60) {
+  if (calm) return;
+  const c = COLORS[Math.floor(Math.random() * 6)];
+  for (let i = 0; i < n; i++) { const a = i / n * 6.283, v = 3 + Math.random() * 6; bit(x, y, Math.cos(a) * v, Math.sin(a) * v, 'spark', 70, i % 3 ? c : ''); }
+  wake();
+}
+function fireworks(n) {
+  if (calm) return;
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    rockets.push({x: innerWidth * (.12 + Math.random() * .76), y: innerHeight, top: innerHeight * (.1 + Math.random() * .35)});
+    launch(); wake();
+  }, i * 330);
+}
+function paint() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  for (const r of rockets) { ctx.fillStyle = '#fff3c4'; ctx.fillRect(r.x - 3, r.y, 6, 30); }
+  for (const b of bits) {
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.globalAlpha = Math.min(1, b.life / 30); ctx.fillStyle = b.color;
+    if (b.kind === 'paper') { ctx.scale(1, Math.cos(b.life * .16)); ctx.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * .66); }
+    else {
+      ctx.beginPath();
+      if (b.kind === 'spark') ctx.arc(0, 0, b.s * .4, 0, 7);
+      else for (let i = 0; i < 10; i++) { const q = i % 2 ? b.s * .45 : b.s; ctx.lineTo(Math.cos(i * .628) * q, Math.sin(i * .628) * q); }
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+function fly() {
+  rockets = rockets.filter(r => { r.y -= 13; if (r.y > r.top) return true; burst(r.x, r.y); boom(); return false; });
+  bits = bits.filter(b => b.life-- > 0 && b.y < innerHeight + 30);
+  for (const b of bits) {
+    const spark = b.kind === 'spark';
+    b.vy += spark ? .07 : .24; b.vx *= .985; b.vy *= .985;
+    if (!spark && b.vy > 3.2) b.vy = 3.2;
+    b.x += b.vx + (spark ? 0 : Math.sin(b.life * .1 + b.s)); b.y += b.vy; b.a += b.w;
+  }
+}
+function wake() { if (!raf && !calm) { last = performance.now(); lag = 0; raf = requestAnimationFrame(frame); } }
+function frame(t) {
+  raf = 0; lag = Math.min(lag + t - last, 60); last = t;
+  if (stir) awake = 200;
+  const rolling = awake > 0;
+  while (lag >= 16.6) { lag -= 16.6; if (awake > 0) { awake--; step(); } fly(); }
+  if (rolling) placeBalls();
+  paint();
+  if (awake > 0 || bits.length || rockets.length) raf = requestAnimationFrame(frame);
+}
+
+/* ==================== โชว์จับรางวัล ====================
+   ตู้หมุน -> แคปซูลหล่นออกมา -> มุกสั้นๆ -> ซูมเป็นลูกบอลยักษ์ มีชื่อเลื่อนข้างในช้าลงจนหยุด -> ลูกบอลแตก ฉลอง */
+const pace = () => S.quick ? .35 : 1;
+const wait = ms => new Promise(ok => setTimeout(ok, ms * pace()));
+const act = (el, frames, ms, more) => el.animate(frames, {duration: ms * pace(), fill: 'forwards', ...more}).finished;
+const middle = () => [innerWidth / 2, innerHeight / 2];
+let result = [], shownAt = 0, lastGag = '', key = 0;
+
+// มุกก่อนซูม 3 แบบ สลับกันไป ไม่ซ้ำแบบเดิมติดกัน
+const GAGS = {
+  async wobble(cap) {
+    for (let i = 0; i < 3; i++) {
+      mallet(76 + i * 4 + key, 0, .3); boing(.05, .16);
+      await act(cap, [{transform: 'none'}, {transform: 'rotate(-16deg) scale(1.05)'}, {transform: 'rotate(16deg) scale(1.1)'}, {transform: 'none'}], 420);
+    }
+  },
+  async headbutt(cap) { // เด็กชุดแพะวิ่งมาโหม่ง
+    $('hero').insertAdjacentHTML('beforeend', kidSvg(['boy', 'girl'][random(2)], 'actor'));
+    const kid = $('hero').lastElementChild, reach = cap.clientWidth * .5 + kid.clientWidth * .3, far = innerWidth / 2 + kid.clientWidth;
+    const at = (x, y = 0, r = 0) => ({transform: `translate(${-x}px,${y}px) rotate(${r}deg)`});
+    for (let i = 0; i < 8; i++) clop(i * .125, .2 + i * .02);
+    await act(kid, [0, .25, .5, .75, 1].flatMap((t, i) => { const x = far + (reach - far) * t; return i < 4 ? [at(x, 0, 6), at(x + (reach - far) * .125, -46, 10)] : [at(x, 0, 24)]; }), 1000);
+    const [x, y] = middle();
+    thud(); boing(.05); burst(x - cap.clientWidth * .45, y, 30);
+    act(kid, [at(reach, 0, 24), at(reach + 120, -70, -20), at(far, 0, -30)], 800);
+    await act(cap, [{transform: 'none'}, {transform: 'translate(70px,-16px) rotate(24deg) scale(.86,1.12)'}, {transform: 'translate(-20px) rotate(-10deg)'}, {transform: 'none'}], 460);
+  },
+  async rocket(cap) { // พุ่งขึ้นฟ้า แล้วตกลงมาเป็นลูกยักษ์
+    cap.classList.add('lit');
+    hiss(0, 1.8, {vol: .3, type: 'lowpass', freq: 300, to: 1500});
+    await act(cap, Array.from({length: 13}, (_, i) => ({transform: i === 12 ? 'translateY(16px)' : `translate(${i % 2 ? 7 : -7}px,${i}px) rotate(${i % 2 ? 3 : -3}deg)`})), 800);
+    tone(300, 0, .7, {vol: .16, to: 2200, wobble: 30, rate: 14});
+    await act(cap, [{transform: 'translateY(16px)'}, {transform: 'translateY(40px) scale(1.08,.9)', offset: .2}, {transform: 'translateY(-130vh) scale(.8,1.2)'}], 700, {easing: 'ease-in'});
+    await wait(250);
+    tone(1800, 0, .4, {vol: .12, to: 300});
+    return 'sky';
+  }
+};
+
+async function tumble(color, last) {
+  const names = pool(), scene = $('scene');
+  scene.classList.add('fast'); stir = true; wake();
+  const length = band(S.quick ? 'G' : last ? 'CAFG' : 'CFG', {key, beat: S.quick ? .3 : .37, rush: .985, rising: true}), end = performance.now() + length * 1000;
+  for (let gap = 60; performance.now() < end; gap = Math.min(150, gap * 1.025)) {
+    led(names[Math.floor(Math.random() * names.length)].name);
+    await new Promise(ok => setTimeout(ok, Math.min(gap, Math.max(0, end - performance.now()))));
+  }
+  scene.classList.remove('fast'); stir = false; led('มาแล้ว!');
+  const drop = $('drop'), at = (y, r, s = 1) => ({opacity: 1, transform: `translate(438px,${y}px) rotate(${r}deg) scale(${s})`});
+  drop.querySelector('.lid').setAttribute('fill', color);
+  tone(1100, 0, .34 * pace(), {vol: .16, to: 320}); boing(.34 * pace()); boing(.68 * pace(), .18);
+  await act(drop, [at(440, 0, .7), {...at(516, 160), offset: .4, easing: 'ease-out'}, {...at(484, 260), offset: .6, easing: 'ease-in'}, {...at(516, 360), offset: .8}, at(516, 360)], 850);
+}
+
+/* ---------- ลูกบอลยักษ์ที่มีชื่อเลื่อนข้างใน ---------- */
+const bigBall = color => `<div id="ball" style="--c:${color}"><div class="half top"></div><div class="half bottom"></div><div id="drum"><div class="line"></div>${'<div class="who"></div>'.repeat(5)}<i class="pin left"></i><i class="pin right"></i></div></div>`;
+const ruler = document.createElement('canvas').getContext('2d'), FACE = getComputedStyle(document.body).fontFamily;
+// ขนาดตัวหนังสือที่ทำให้ชื่อยาวเต็มกรอบกว้าง w สูง h ถ้าแยกนามสกุลลงบรรทัดสองแล้วใหญ่ขึ้นชัดเจน (จอแนวตั้ง ชื่อยาวมาก) ก็แยกให้
+function fit(name, w, h) {
+  ruler.font = '600 100px ' + FACE;
+  const words = name.replace(/^(ด\.\s?[ชญ]\.|เด็กชาย|เด็กหญิง|นาย|นางสาว|นาง|น\.\s?ส\.)\s+/, '$1\u00a0').split(' ');
+  const sizeOf = lines => Math.min(w * 100 / Math.max(1, ...lines.map(l => ruler.measureText(l).width)), h / lines.length / 1.35);
+  let best = {lines: [words.join(' ')]}, two;
+  best.size = sizeOf(best.lines);
+  for (let i = 1; i < words.length; i++) {
+    const lines = [words.slice(0, i).join(' '), words.slice(i).join(' ')], size = sizeOf(lines);
+    if (size > (two ? two.size : best.size * 1.25)) two = {lines, size};
+  }
+  return two || best;
+}
+function put(el, name, w, h) {
+  const {lines, size} = fit(name, w, h);
+  el.innerHTML = lines.map(esc).join('<br>'); el.style.fontSize = size.toFixed(1) + 'px';
+}
+// เรียงชื่อที่จะเลื่อนผ่าน ผู้โชคดีอยู่ลำดับ goal + 2 และไม่ให้ชื่อเดียวกันอยู่ติดกัน
+function lineUp(from, goal, winner) {
+  const out = [];
+  for (let i = 0; i < goal + 5; i++) {
+    let name = winner?.name;
+    if (!winner || i !== goal + 2) for (let tries = 0; tries < 9; tries++) {
+      name = from[random(from.length)].name;
+      if (name !== out[i - 1] && !(winner && i === goal + 1 && name === winner.name)) break;
+    }
+    out.push(name);
+  }
+  return out;
+}
+function reel(names, goal, ms, ease) {
+  const drum = $('drum'), rows = [...drum.querySelectorAll('.who')], pins = drum.querySelectorAll('.pin'), high = rows[0].offsetHeight, wide = drum.clientWidth * .92;
+  return new Promise(done => {
+    const start = performance.now();
+    let seen = -1, heard = 0;
+    const turn = now => {
+      const x = Math.min(1, Math.max(0, now - start) / ms), at = 2 + goal * ease(x), mid = Math.round(at);
+      rows.forEach((el, r) => { // ห้าแถวหมุนเวียนกันแสดงชื่อรอบๆ ช่องกลาง
+        const i = mid - 2 + ((r - mid + 2) % 5 + 5) % 5, off = at - i;
+        if (el.at !== i) { el.at = i; put(el, names[i], wide, high); }
+        el.style.transform = `translateY(${(off * high).toFixed(1)}px) scale(${(1 - Math.abs(off) * .2).toFixed(3)})`;
+        el.style.opacity = Math.max(0, 1 - Math.abs(off) * .42).toFixed(2);
+      });
+      if (mid !== seen) {
+        seen = mid;
+        if (now - heard > 45) {
+          heard = now; clop(0, .12 + x * .15); mallet(72 + Math.round(x * 12) + key, 0, .08 + x * .14);
+          pins.forEach((p, i) => p.animate([{transform: `rotate(${i ? 24 : -24}deg)`}, {transform: 'none'}], 130));
+        }
+      }
+      if (x < 1) requestAnimationFrame(turn); else done();
+    };
+    requestAnimationFrame(turn);
+  });
+}
+async function openBall({color, from, got, last, record}) {
+  const box = $('drop').getBoundingClientRect(), fx = box.x + box.width / 2, fy = box.y + box.height / 2, show = $('show'), [mx, my] = middle(), one = got.length === 1;
+  show.style.setProperty('--ix', fx + 'px'); show.style.setProperty('--iy', fy + 'px');
+  $('hero').innerHTML = bigCap(color); $('dance').innerHTML = '';
+  show.hidden = false;
+  const cap = $('cap');
+  hiss(0, .7, {vol: .2, freq: 400, to: 2400}); tone(260, 0, .7, {vol: .14, to: 1040});
+  await act(cap, [{transform: `translate(${fx - mx}px,${fy - my}px) scale(.14) rotate(-360deg)`}, {transform: 'none'}], 800, {easing: 'cubic-bezier(.3,1.4,.5,1)'});
+  let sky = false;
+  if (!S.quick) {
+    const names = Object.keys(GAGS).filter(k => k !== lastGag);
+    lastGag = names[random(names.length)];
+    sky = await GAGS[lastGag](cap) === 'sky';
+  }
+  const small = cap.clientWidth, ms = S.quick ? 1500 : !one ? 2600 : last ? 6800 : 5400, goal = S.quick ? 14 : last && one ? 52 : 42;
+  $('hero').insertAdjacentHTML('beforeend', bigBall(color));
+  cap.remove();
+  const ball = $('ball'), stopRoll = drumroll(ms / 1000);
+  kidsIn();
+  try {
+    const stopped = reel(lineUp(from, goal, one ? got[0] : null), goal, ms, one ? x => 1 - (1 - x) ** 3 : x => x);
+    hiss(0, .5, {vol: .25, freq: 300, to: 1800});
+    await act(ball, sky ? [{transform: 'translateY(-160vh)', easing: 'ease-in'}, {transform: 'none', offset: .5, easing: 'ease-out'}, {transform: 'translateY(-5vh)', offset: .75, easing: 'ease-in'}, {transform: 'none'}]
+      : [{transform: `scale(${small / ball.offsetWidth})`}, {transform: 'none'}], 650, sky ? {} : {easing: 'cubic-bezier(.3,1.3,.5,1)'});
+    if (sky) thud();
+    await stopped;
+  } finally { stopRoll(); }
+  record();
+  if (one) { // หยุดที่ชื่อผู้โชคดี ให้เห็นชัดๆ ก่อนลูกบอลแตก
+    $('drum').classList.add('hit');
+    [84, 88, 91, 96].forEach((n, i) => bell(n + key, i * .09, .2, 1)); snare(.55, .25); snare(.64, .3); kick(.73, .6);
+    await wait(900);
+  }
+  act(ball.querySelector('.top'), [{transform: 'none'}, {transform: 'translate(-14vw,-130vh) rotate(-50deg)'}], 800, {easing: 'cubic-bezier(.2,.6,.5,1)'});
+  act(ball.querySelector('.bottom'), [{transform: 'none'}, {transform: 'translate(12vw,130vh) rotate(40deg)'}], 800, {easing: 'cubic-bezier(.2,.6,.5,1)'});
+  act($('drum'), [{opacity: 1}, {opacity: 0, transform: 'scale(1.4)'}], 260);
+}
+function kidsIn() {
+  if ($('dance').firstChild) return;
+  $('dance').className = '';
+  $('dance').innerHTML = ['boy', 'girl'].map((who, i) => `<div class="dancer ${i ? 'right' : 'left'}">${kidSvg(who, i ? 'hop two' : 'hop')}<span>เย้!</span></div>`).join('');
+}
+
+function addWin(s) {
+  const w = {k: uid(), sid: s.id, name: s.name, room: s.room};
+  S.wins.push(w);
+  return w;
+}
+async function spin(n = +$('count').value) {
+  if (busy || !left()) return;
+  const from = pool(), got = pick(Math.min(n, left()));
+  if (!got.length) return;
+  const last = got.length === left(), color = COLORS[1 + random(5)], record = () => { if (!result.length) { result = got.map(addWin); save(); } };
+  busy = true; result = []; key = [0, 2, 4][random(3)]; render(); $('app').inert = true;
+  $('show').classList.toggle('crowd', got.length > 1);
+  if (!calm) try { await tumble(color, last); await openBall({color, from, got, last, record}); } catch (e) { console.error(e); } // โชว์พลาดก็ต้องประกาศผลได้
+  record();
+  $('scene').classList.remove('fast'); stir = false; $('show').hidden = false; kidsIn();
+  busy = false; render();
+  pop(); crash(0, .35); timpani(43 + key, 0, .5); burst(...middle(), 110); cannon();
+  await wait(200);
+  if (!result.length) return;
+  showResult(true, last);
+  $('drop').getAnimations?.().forEach(a => a.cancel());
+}
+// แยกทีละตัวอักษรโดยไม่ให้สระกับวรรณยุกต์หลุดจากพยัญชนะ
+function letters(lines) {
+  const seg = window.Intl?.Segmenter && new Intl.Segmenter('th', {granularity: 'grapheme'});
+  let i = 0;
+  return lines.map(line => line.split(/\s+/).map(word => `<span>${(seg ? [...seg.segment(word)].map(x => x.segment) : [word]).map(c => `<i style="animation-delay:${(i * .055).toFixed(3)}s,${(1 + i++ * .07).toFixed(2)}s">${esc(c)}</i>`).join('')}</span>`).join(' ')).join('<br>');
+}
+// ให้ชื่อยาวเต็มจอ ถ้าประกาศหลายคน ลองทุกจำนวนคอลัมน์แล้วใช้แบบที่ชื่อใหญ่ที่สุด
+function fitResult() {
+  const name = document.querySelector('#card .name'), box = name || $('many');
+  if (!box) return;
+  const wide = $('res').clientWidth, high = $('res').clientHeight - 40 - $('card').offsetHeight + box.offsetHeight;
+  if (name) {
+    const {lines, size} = fit(result[0].name, wide * .94, Math.max(90, high));
+    name.innerHTML = letters(lines); name.style.fontSize = size.toFixed(1) + 'px';
+    $('show').classList.remove('long');
+    return;
+  }
+  const cards = [...box.children], n = cards.length, gap = n > 10 ? 6 : 10, low = n > 5 && wide > 680;
+  box.classList.toggle('low', low); box.style.setProperty('--gap', gap + 'px'); box.style.setProperty('--class', wide > 680 ? `max(17px, ${n > 5 ? 1.4 : 2.2}vw)` : '17px');
+  const side = Math.max(...cards.map(c => c.lastElementChild.offsetWidth)) + 44;
+  let best = {score: 0};
+  for (let cols = 1; cols <= Math.min(n, 4); cols++) {
+    const rows = Math.ceil(n / cols), room = (high - 12 - gap * (rows - 1)) / rows, tall = Math.max(low ? 48 : 76, Math.min(room, 260)), w = (box.clientWidth - gap * (cols - 1)) / cols - side;
+    const size = result.reduce((sum, r) => sum + fit(r.name, Math.max(20, w), tall - 8).size, 0) / n;
+    const score = size * Math.min(1, size / 26) * (tall > room ? .6 * Math.sqrt(Math.max(.01, room / tall)) : 1); // เลี่ยงแบบที่ตัวเล็กเกินอ่าน และแบบที่ต้องเลื่อนจอ
+    if (score > best.score) best = {score, cols, tall};
+  }
+  box.style.setProperty('--cols', best.cols); box.style.setProperty('--tall', Math.floor(best.tall) + 'px');
+  cards.forEach((c, i) => {
+    c.room = [c.clientWidth - side, best.tall - 8];
+    if (c.classList.contains('lock')) put(c.firstElementChild, result[i].name, ...c.room);
+  });
+  $('show').classList.toggle('long', $('res').scrollHeight > $('res').clientHeight + 4); // จอเล็กที่ต้องเลื่อน เด็กๆ จะถูกการ์ดบัง
+}
+function showResult(first, last = false, changed = -1) {
+  const one = result.length === 1 && changed < 0, w = result[0], rolling = first && !one && !calm;
+  $('res').innerHTML = `<div id="card" class="${one ? '' : 'group'}${rolling ? ' rolling' : ''}">
+    <div class="won"${first ? '' : ' style="animation:none"'}>${STAR}<span>${PRIZE}</span>${STAR}</div>
+    <h2>ยินดีกับผู้โชคดี${result.length > 1 ? `ทั้ง ${result.length} คน` : ''}!</h2>
+    ${one ? `<h2 class="name" aria-label="${esc(w.name)}"></h2>${w.room ? `<div class="class">${esc(w.room)}</div>` : ''}`
+      : `<div id="many">${result.map((w, i) => `<div class="kid ${rolling ? '' : 'lock'}"${first || i === changed ? '' : ' style="animation:none"'}><b></b><div class="side">${w.room ? `<span>${esc(w.room)}</span>` : ''}<button data-k="${esc(w.k)}" aria-label="${esc(w.name)} ไม่อยู่ สุ่มคนแทน">ไม่อยู่</button></div></div>`).join('')}</div>`}
+    <div id="acts"><button class="b sun" id="next">${left() ? 'ไปต่อ' : 'จบงาน เย้!'}</button>${one ? '<button class="b" id="redraw">ไม่อยู่ สุ่มคนใหม่</button>' : ''}</div></div>`;
+  $('res').hidden = false;
+  fitResult();
+  if (one) { $('redraw').onclick = () => { markAbsent(result[0]); finish(); spin(1); }; }
+  $('next').onclick = finish;
+  if (!first) return;
+  $('res').scrollTop = 0; $('res').focus({preventScroll: true}); shownAt = Infinity;
+  if (one) sparkle(Math.min(22, w.name.length), 0, .055);
+  if (rolling) lockCards().then(done => { if (done) party(last); }); else party(last);
+}
+// สุ่มหลายคน ชื่อในการ์ดวิ่งพร้อมกัน แล้วหยุดทีละใบ
+async function lockCards() {
+  const mine = result, cards = [...document.querySelectorAll('.kid')], n = mine.length, gap = n <= 3 ? 1000 : n <= 5 ? 700 : n <= 10 ? 420 : 240;
+  const shuffle = () => { cards.forEach(c => { if (!c.classList.contains('lock')) put(c.firstElementChild, S.students[Math.floor(Math.random() * S.students.length)].name, ...c.room); }); clop(0, .08); };
+  const timer = setInterval(shuffle, 75), stopRoll = drumroll(n * gap / 1000);
+  shuffle();
+  for (let i = 0; i < n; i++) {
+    await wait(gap);
+    if (result !== mine) break;
+    const card = cards[i], box = card.getBoundingClientRect();
+    put(card.firstElementChild, mine[i].name, ...card.room); card.classList.add('lock');
+    bell(72 + [0, 2, 4, 7, 9][i % 5] + 12 * Math.min(2, Math.floor(i / 5)) + key, 0, .22); burst(box.left + 24, box.top + box.height / 2, 18);
+  }
+  clearInterval(timer); stopRoll();
+  return result === mine;
+}
+function party(last) {
+  const mine = result, length = fanfare(key), still = () => result === mine && !$('res').hidden;
+  shownAt = performance.now();
+  $('card').classList.remove('rolling'); $('dance').classList.add('yay');
+  applaud(6.5); cheer(.15, 12); cheer(length, 14);
+  fireworks(mine.length > 1 || last ? 9 : 6);
+  setTimeout(() => { if (still()) cannon(60); }, 1400);
+  setTimeout(() => { if (still() && document.activeElement === $('res')) $('next').focus({preventScroll: true}); }, 1200);
+  setTimeout(() => { if (!still()) return; const tune = () => { if (still()) celebrate(key); }; if (mine.length === 1) speak(mine[0], tune); else tune(); }, length * 1000 + 900);
+}
+function markAbsent(w) {
+  S.wins = S.wins.filter(x => x !== w);
+  if (!S.absent.includes(w.sid)) S.absent.push(w.sid);
+}
+$('res').addEventListener('click', e => { // สุ่มหลายคน แล้วมีคนไม่อยู่
+  const i = result.findIndex(w => w.k === e.target.dataset?.k);
+  if (i < 0) return;
+  const box = e.target.getBoundingClientRect();
+  markAbsent(result[i]);
+  const s = pick(1, result.map(w => w.sid))[0];
+  if (s) { result[i] = addWin(s); pop(); sparkle(4, .08); burst(box.left, box.top + 20, 40); } else result.splice(i, 1);
+  render();
+  if (!result.length) return finish();
+  showResult(false, false, s ? i : result.length);
+  (document.querySelectorAll('.kid button')[i] || $('next')).focus({preventScroll: true});
+});
+function finish() {
+  hush(); quiet(); result = [];
+  $('res').hidden = $('show').hidden = true; $('res').innerHTML = $('hero').innerHTML = $('dance').innerHTML = '';
+  $('app').inert = false; render();
+  if (S.wins.length && !left()) { cannon(130); fireworks(12); applaud(8); cheer(.2, 14); band('CFGC', {at: fanfare(), beat: .34}); }
+  $('go').focus({preventScroll: true});
+}
+
+/* ==================== อ่านรายชื่อ ==================== */
+const N = '[\\d๐-๙]+';
+const LEVEL = '(?:เตรียมอนุบาล|อนุบาล(?:ศึกษา)?|ประถม(?:ศึกษา)?|มัธยม(?:ศึกษา)?|[อปม])\\.?\\s*(?:ชั้น)?(?:ปีที่)?\\s*';
+const ROOM = `(?:ชั้น|ห้อง)?\\s*${LEVEL}${N}(?:\\s*(?:/|ห้อง(?:ที่)?)\\s*${N})?`;
+const roomOnly = new RegExp(`^(?:${ROOM}|(?:ชั้น|ห้อง)?\\s*${N}\\s*/\\s*${N})$`), roomAtEnd = new RegExp(`\\s\\(?(${ROOM})\\)?$`), roomInside = new RegExp(ROOM);
+const leadingNumbers = /^(?:[-–•·*●▪]+\s*)?(?:[\d๐-๙][\d๐-๙-]*(?:[.)]\s*|\s+))*/;
+const TITLE = /^(รายชื่อ|บัญชี|ใบ|แบบ|นักเรียน|ระดับ|ชั้น|ห้อง|โรงเรียน|ข้อมูล)/;
+const SKIP = /^(ลำดับ|เลขที่|เลขประจำตัว|รหัส|รายชื่อ|บัญชี|โรงเรียน|ปีการศึกษา|ภาคเรียน|สังกัด|สพป|สพม|ครูประจำ|ครูที่ปรึกษา|หมายเหตุ|\(?ลงชื่อ|รวม(ทั้งสิ้น|ทั้งหมด|จำนวน)?\s*([\d๐-๙:]|นักเรียน|ชาย|หญิง|$)|จำนวน(นักเรียน|\s|$)|ชาย\s*[\d๐-๙]|หญิง\s*[\d๐-๙]|[.…_\s()-]+$)/;
+const HEADER = /^(ลำดับ(ที่)?|ที่|เลขที่|ชั้น|ห้อง|เพศ|รวม|หมายเหตุ|คำนำหน้า(ชื่อ)?|(นาม)?สกุล|จำนวน|no\.?|class|room|sex|gender)$/i;
+const NOT_CHILD = /เล่น|อังกฤษ|eng|บิดา|มารดา|พ่อ|แม่|ผู้ปกครอง|ครู|โรงเรียน|วิชา/i;
+const isNameHead = c => !NOT_CHILD.test(c) && (/^ชื่อ/.test(c) && c.length < 40 || /^(full ?name|first ?name|name|student( ?name)?)$/i.test(c));
+const isJunk = c => !/[A-Za-zก-ฮ]/.test(c) || /^(ชาย|หญิง|ช\.?|ญ\.?|male|female|m|f)$/i.test(c) || /^\d{1,2}[-\s/.]?(ม\.?ค|ก\.?พ|มี\.?ค|เม\.?ย|พ\.?ค|มิ\.?ย|ก\.?ค|ส\.?ค|ก\.?ย|ต\.?ค|พ\.?ย|ธ\.?ค|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(c);
+const tidy = v => String(v ?? '').replace(/[\u200b-\u200d\ufeff]/g, '').replace(/[\s\u00a0]+/g, ' ').trim();
+const latin = t => t.replace(/[๐-๙]/g, d => d.charCodeAt(0) - 0x0e50);
+
+// "ประถมศึกษาปีที่ ๑/๒" กับ "ป1/2" ให้กลายเป็น "ป.1/2" เหมือนกัน
+function normRoom(t) {
+  t = latin(tidy(t));
+  if (!roomOnly.test(t)) return t;
+  const n = t.match(/\d+/g).map(Number), level = /เตรียม/.test(t) ? 'เตรียมอนุบาล ' : /อ/.test(t.replace(/ห้อง/g, '')) ? 'อ.' : /ป(?!ี)/.test(t) ? 'ป.' : /ม/.test(t) ? 'ม.' : '';
+  return level + n.join('/');
+}
+function joinRoom(cls, room) {
+  cls = normRoom(cls); room = normRoom(room);
+  if (/^\d{4,}$/.test(cls)) cls = ''; // Excel แปลง 1/2 เป็นวันที่ เหลือเป็นเลขห้าหลัก
+  if (/^\d{4,}$/.test(room)) room = '';
+  if (!cls || !room || cls.includes('/')) return cls || room;
+  return room.includes('/') || /[ก-ฮ]\.\d/.test(room) ? room : `${cls}/${room.replace(/^ห้อง\s*/, '')}`;
+}
+// แถวตาราง -> รายชื่อ รู้จักหัวตาราง หัวเรื่องที่บอกชั้น และแถวที่ไม่มีหัวตาราง
+function readRows(rows, sheetRoom = '') {
+  let heads = null, section = sheetRoom;
+  const out = [], add = (name, room, own) => {
+    name = tidy(name).replace(leadingNumbers, '');
+    if (name && !SKIP.test(name) && !(/^\(.*\)$/.test(name))) out.push({name, room: room || section, own: own && !!room});
+  };
+  for (const raw of rows) {
+    const cells = raw.map(tidy), used = cells.filter(Boolean);
+    if (!used.length) continue;
+    if (used.length > 1 || heads === null ? cells.some(isNameHead) && !cells.some(c => /^(ด\.|เด็ก|นาย|นาง)/.test(c)) : false) {
+      const firsts = cells.flatMap((c, i) => isNameHead(c) ? [i] : []);
+      heads = firsts.map((first, i) => {
+        const end = firsts[i + 1] ?? cells.length, start = i ? firsts[i - 1] + 1 : 0;
+        const find = (re, a, b) => cells.findIndex((c, j) => j >= a && j < b && re.test(c) && !NOT_CHILD.test(c));
+        const near = re => { const x = find(re, first + 1, end); return x >= 0 ? x : find(re, 0, cells.length); };
+        return {first, pre: find(/^คำนำหน้า/, start, first), last: find(/^(นามสกุล|สกุล|last ?name|surname)/i, first + 1, end), cls: near(/^(ระดับ)?ชั้น|^ระดับ|^class|^grade/i), room: near(/^ห้อง|^room/i)};
+      });
+      // "ชื่อ" กับ "ชื่อ-สกุล" อยู่ในตารางเดียวกันได้ แต่ถ้ามีคอลัมน์นามสกุลแล้วให้ใช้ชุดแรก
+      if (heads.length > 1 && heads[0].last >= 0 && heads.slice(1).every(h => h.last < 0)) heads.length = 1;
+      continue;
+    }
+    if (used.length === 1) {
+      if (roomOnly.test(used[0])) { section = normRoom(used[0]); continue; }
+      if (TITLE.test(used[0])) { const m = used[0].match(roomInside); if (m) section = normRoom(m[0]); continue; }
+    }
+    if (heads) {
+      for (const h of heads) {
+        const first = cells[h.first] || '';
+        if (isJunk(first) || roomOnly.test(first)) { if (roomOnly.test(first)) section = normRoom(first); continue; }
+        add([cells[h.pre], first, cells[h.last]].filter(Boolean).join(' '), joinRoom(cells[h.cls], cells[h.room]), true);
+      }
+      continue;
+    }
+    if (used.some(c => HEADER.test(c))) continue;
+    let room = '';
+    const words = [];
+    for (const c of used) { if (roomOnly.test(c)) room = normRoom(c); else if (!isJunk(c)) words.push(c); }
+    if (!words.length) { if (room) section = room; continue; }
+    let name = words.join(' ');
+    const m = !room && name.match(roomAtEnd);
+    if (m) { room = normRoom(m[1]); name = name.slice(0, m.index); }
+    add(name, room, true);
+  }
+  // ช่องชั้นที่ผสานเซลล์ไว้ พอคัดลอกมาจะมีค่าแค่แถวแรก
+  const own = out.filter(s => s.own).length;
+  if (own && own < out.length / 2) { let room = ''; for (const s of out) { if (s.own) room = s.room; else if (!s.room) s.room = room; } }
+  return out.map(({name, room}) => ({name, room}));
+}
+// ข้อความที่วางจาก Excel (แท็บ) หรือ CSV -> แถวตาราง
+function toRows(text, quotes = true) {
+  text = text.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
+  const tabs = text.includes('\t'), rows = [[]];
+  let cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += c; i++; } else quoted = false; }
+    else if (c === '"' && !cell && quotes) quoted = true;
+    else if (tabs ? c === '\t' : c === ',' || c === ';') { rows[rows.length - 1].push(cell); cell = ''; }
+    else if (c === '\n') { rows[rows.length - 1].push(cell); cell = ''; rows.push([]); }
+    else cell += c;
+  }
+  rows[rows.length - 1].push(cell);
+  return quoted ? toRows(text, false) : rows;
+}
+const readText = text => withIds(readRows(toRows(text)));
+const listText = list => 'ชื่อ\tชั้น\n' + list.map(s => `${s.name}\t${s.room}`).join('\n');
+
+/* ---------- ไฟล์ Excel (.xlsx คือไฟล์ zip ที่ข้างในเป็น XML) ---------- */
+async function unzip(buffer) {
+  const view = new DataView(buffer), bytes = new Uint8Array(buffer), utf8 = new TextDecoder(), files = {};
+  let end = buffer.byteLength - 22;
+  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error('zip');
+  let p = view.getUint32(end + 16, true);
+  for (let n = view.getUint16(end + 10, true); n > 0; n--) {
+    const packed = view.getUint16(p + 10, true), size = view.getUint32(p + 20, true), nameLen = view.getUint16(p + 28, true), at = view.getUint32(p + 42, true);
+    files[utf8.decode(bytes.subarray(p + 46, p + 46 + nameLen)).replace(/^\//, '')] = async () => {
+      const start = at + 30 + view.getUint16(at + 26, true) + view.getUint16(at + 28, true), data = bytes.slice(start, start + size);
+      return utf8.decode(packed ? await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer() : data);
+    };
+    p += 46 + nameLen + view.getUint16(p + 30, true) + view.getUint16(p + 32, true);
+  }
+  return files;
+}
+async function readXlsx(buffer) {
+  const files = await unzip(buffer), xml = async path => files[path] ? new DOMParser().parseFromString(await files[path](), 'text/xml') : null;
+  const all = (node, tag) => [...node.getElementsByTagNameNS('*', tag)];
+  const text = node => all(node, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+  const column = ref => [...ref.replace(/\d/g, '')].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
+  const book = await xml('xl/workbook.xml'), links = await xml('xl/_rels/workbook.xml.rels'), shared = await xml('xl/sharedStrings.xml');
+  if (!book || !links) throw new Error('xlsx');
+  const strings = shared ? all(shared, 'si').map(text) : [], paths = {};
+  for (const r of all(links, 'Relationship')) paths[r.getAttribute('Id')] = 'xl/' + r.getAttribute('Target').replace(/^\/?(xl\/)?/, '');
+  const list = [];
+  for (const sheet of all(book, 'sheet')) {
+    const id = [...sheet.attributes].find(a => a.localName === 'id' && a.name !== 'id')?.value, doc = paths[id] && await xml(paths[id]);
+    if (!doc || /hidden/i.test(sheet.getAttribute('state') || '')) continue;
+    const rows = [];
+    let y = -1;
+    for (const row of all(doc, 'row')) {
+      y = row.hasAttribute('r') ? row.getAttribute('r') - 1 : y + 1;
+      const cells = rows[y] = [];
+      let x = -1;
+      for (const c of all(row, 'c')) {
+        x = c.hasAttribute('r') ? column(c.getAttribute('r')) : x + 1;
+        const type = c.getAttribute('t'), value = all(c, 'v')[0]?.textContent ?? '';
+        cells[x] = type === 's' ? strings[value] : type === 'inlineStr' ? text(c) : type === 'e' ? '' : value;
+      }
+    }
+    for (const m of all(doc, 'mergeCell')) { // เซลล์ที่ผสานลงมาหลายแถว ให้ทุกแถวได้ค่าเดียวกัน
+      const [a, b = a] = m.getAttribute('ref').split(':'), col = column(a), top = a.replace(/\D/g, '') - 1, bottom = Math.min(b.replace(/\D/g, '') - 1, rows.length - 1);
+      for (let r = top + 1; r <= bottom; r++) if (rows[r] && rows[top]) rows[r][col] = rows[top][col];
+    }
+    const name = tidy(sheet.getAttribute('name')).replace(new RegExp(`(${N})\\s*[-_. ]\\s*(${N})$`), '$1/$2');
+    list.push(...readRows(Array.from(rows, r => Array.from(r || [], v => v ?? '')), roomOnly.test(name) ? normRoom(name) : ''));
+  }
+  return list;
+}
+const readHtml = text => readRows([...new DOMParser().parseFromString(text, 'text/html').querySelectorAll('tr')].map(r => [...r.cells].map(c => c.textContent)));
+function decode(buffer) {
+  const b = new Uint8Array(buffer);
+  if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(buffer);
+  try { return new TextDecoder('utf-8', {fatal: true}).decode(buffer); } catch { return new TextDecoder('windows-874').decode(buffer); }
+}
+const PASTE = 'ลองเปิดไฟล์นั้นแล้วคัดลอกรายชื่อมาวางในช่องด้านล่างแทน';
+async function openFile(file) {
+  const fail = why => Object.assign(new Error(why), {forUser: true});
+  if (file.size > 30e6) throw fail('ไฟล์ใหญ่เกิน 30 MB ' + PASTE);
+  const buffer = await file.arrayBuffer(), sign = [...new Uint8Array(buffer.slice(0, 4))].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (sign === 'd0cf11e0') throw fail('ไฟล์นี้เป็น Excel รุ่นเก่า (.xls) หรือมีรหัสผ่าน ให้เปิดใน Excel แล้วบันทึกเป็น .xlsx ก่อน');
+  if (sign.startsWith('504b')) {
+    try { return {list: withIds(await readXlsx(buffer))}; } catch (e) { console.error(e); throw fail('อ่านไฟล์นี้ไม่ได้ ' + PASTE); }
+  }
+  const text = decode(buffer);
+  if (sign === '25504446' || text.slice(0, 4000).includes('\0')) throw fail('ไฟล์แบบนี้ยังอ่านไม่ได้ ใช้ไฟล์ Excel (.xlsx) หรือ CSV หรือ' + PASTE.slice(4));
+  if (/^\s*\{/.test(text)) {
+    let event = null;
+    try { const o = JSON.parse(text); event = o.app === APP ? clean(o) : null; } catch { /* ไม่ใช่ไฟล์งาน */ }
+    if (!event) throw fail('ไฟล์นี้ไม่ใช่ไฟล์งานที่บันทึกจากแอปนี้');
+    return {event};
+  }
+  return {list: /<t(able|r)\b/i.test(text) ? withIds(readHtml(text)) : readText(text)};
+}
+
+/* ==================== หน้าต่างรายชื่อเด็ก ==================== */
+let draft = [];
+function preview(error = '') {
+  draft = readText($('names').value);
+  const rooms = {}, copies = draft.filter(s => /#\d+$/.test(s.id)), lost = S.sample ? 0 : S.wins.filter(w => !draft.some(s => s.id === w.sid)).length;
+  for (const s of draft) rooms[s.room] = (rooms[s.room] || 0) + 1;
+  const names = Object.keys(rooms).filter(Boolean).sort(byRoom);
+  $('found').innerHTML = (error ? `<p class="warn">${esc(error)}</p>` : '') + (!draft.length ? (error ? '' : '<p class="sum">ยังไม่มีรายชื่อ</p>')
+    : `<p class="sum">พบ ${num(draft.length)} คน${names.length ? ` จาก ${num(names.length)} ห้อง` : ''}</p>
+      ${copies.length ? `<p class="warn">มีชื่อซ้ำในห้องเดียวกัน ${num(copies.length)} ชื่อ เช่น ${esc(copies[0].name)} <button id="dedupe">ตัดชื่อซ้ำออก</button></p>` : ''}
+      ${lost ? `<p class="warn">ผู้โชคดีเดิม ${num(lost)} คนไม่อยู่ในรายชื่อนี้ ถ้าเป็นงานใหม่ ให้กดล้างผลการสุ่มที่หน้าผู้โชคดีด้วย</p>` : ''}
+      <p>คนแรกคือ ${esc(draft[0].name)} ${esc(draft[0].room)} คนสุดท้ายคือ ${esc(draft[draft.length - 1].name)} ${esc(draft[draft.length - 1].room)}</p>
+      ${names.length ? `<div class="chips">${names.map(r => `<span>${esc(r)} ${num(rooms[r])} คน</span>`).join('')}${rooms[''] ? `<span>ไม่ระบุชั้น ${num(rooms[''])} คน</span>` : ''}</div>` : ''}`);
+  $('saveS').disabled = !draft.length;
+  $('saveS').textContent = draft.length ? `ใช้รายชื่อนี้ (${num(draft.length)} คน)` : 'ใช้รายชื่อนี้';
+  if ($('dedupe')) $('dedupe').onclick = () => { $('names').value = listText(draft.filter(s => !copies.includes(s))); preview(); };
+}
+function openStudents() {
+  $('names').value = S.sample ? '' : listText(S.students);
+  preview();
+  if (!$('dS').open) $('dS').showModal();
+}
+async function takeFile(file) {
+  if (!file || busy || !$('res').hidden) return;
+  const fromShare = $('dX').open;
+  if (!fromShare && !$('dS').open) openStudents();
+  $(fromShare ? 'foundX' : 'found').innerHTML = '<p class="sum">กำลังอ่านไฟล์...</p>';
+  try {
+    const {list, event} = await openFile(file);
+    if (event) return askEvent(event);
+    if (fromShare) { $('dX').close(); openStudents(); }
+    if (!list.length) return preview('ไม่พบรายชื่อในไฟล์นี้ ' + PASTE);
+    $('names').value = listText(list);
+    preview();
+  } catch (e) {
+    const why = e.forUser ? e.message : 'อ่านไฟล์นี้ไม่ได้ ' + PASTE;
+    if (!e.forUser) console.error(e);
+    if (fromShare) $('foundX').innerHTML = `<p class="warn">${esc(why)}</p>`;
+    else preview(why);
+  }
+}
+$('bS').onclick = openStudents;
+$('names').oninput = () => preview();
+$('clearS').onclick = () => { $('names').value = ''; preview(); $('names').focus(); };
+$('saveS').onclick = () => {
+  if (!draft.length) return;
+  if (S.sample) { S.wins = []; S.absent = []; }
+  S.sample = false; S.students = draft;
+  renderRooms(); render(); $('dS').close();
+  led(`มาครบ ${num(S.students.length)} คน!`);
+  const m = $('machine').getBoundingClientRect(); burst(m.x + m.width / 2, m.y + m.height / 3, 80); yes();
+};
+for (const id of ['fileS', 'fileX']) $(id).onchange = async e => { const f = e.target.files[0]; await takeFile(f); e.target.value = ''; };
+addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); document.body.classList.add('over'); } });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
+addEventListener('drop', e => { document.body.classList.remove('over'); if (e.dataTransfer.files.length) { e.preventDefault(); takeFile(e.dataTransfer.files[0]); } });
+
+/* ==================== หน้าต่างตั้งค่า ==================== */
+function openSettings() {
+  const voice = !!thaiVoice();
+  $('totalIn').value = S.total; $('titleIn').value = S.title;
+  $('optRepeat').checked = S.repeat; $('optQuick').checked = S.quick;
+  $('optVoice').checked = S.voice && voice; $('optVoice').disabled = !voice;
+  $('voiceText').textContent = 'อ่านชื่อผู้โชคดีออกเสียง' + (voice ? '' : ' (เครื่องนี้ไม่มีเสียงภาษาไทย)');
+  $('dP').showModal(); $('totalIn').select();
+}
+$('bP').onclick = $('prize').onclick = openSettings;
+$('totalIn').oninput = e => { S.total = toTotal(e.target.value); render(); };
+$('totalIn').onchange = e => { e.target.value = S.total; };
+$('titleIn').oninput = e => { S.title = e.target.value.trim() || 'จับรางวัลปีใหม่'; render(); };
+$('optRepeat').onchange = e => { S.repeat = e.target.checked; render(); };
+$('optQuick').onchange = e => { S.quick = e.target.checked; save(); };
+$('optVoice').onchange = e => { S.voice = e.target.checked; save(); };
+
+/* ==================== หน้าต่างผู้โชคดี ==================== */
+function listWinners() {
+  const gone = S.absent.map(id => S.students.find(s => s.id === id)).filter(Boolean);
+  $('sumW').textContent = S.wins.length ? `แจกไปแล้ว ${num(S.wins.length)} จาก ${num(S.total)} รางวัล` : 'ยังไม่มีผู้โชคดี ไปหมุนตู้กันเลย!';
+  $('listW').innerHTML = [...S.wins].reverse().map((w, i) => `<div class="row"><div>${S.wins.length - i}. ${esc(w.name)} ${esc(w.room)}</div><button data-k="${esc(w.k)}" aria-label="ยกเลิกรางวัลของ ${esc(w.name)}">ยกเลิก</button></div>`).join('') +
+    (gone.length ? `<h3>ไม่อยู่ตอนประกาศ</h3>${gone.map(s => `<div class="row"><div>${esc(s.name)} ${esc(s.room)}</div><button data-back="${esc(s.id)}" aria-label="คืนสิทธิ์ให้ ${esc(s.name)}">คืนสิทธิ์</button></div>`).join('')}` : '');
+  $('copyW').disabled = $('csvW').disabled = !S.wins.length;
+  $('resetW').disabled = !S.wins.length && !S.absent.length;
+}
+const winnerRows = () => [['ลำดับ', 'ชื่อ', 'ชั้น'], ...S.wins.map((w, i) => [i + 1, w.name, w.room])];
+async function copy(text, button) {
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); } catch {
+    const t = document.createElement('textarea'); t.value = text; button.after(t); t.select(); ok = document.execCommand('copy'); t.remove();
+  }
+  const label = button.dataset.label ||= button.textContent;
+  button.textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่สำเร็จ';
+  setTimeout(() => { button.textContent = label; }, 1800);
+}
+function download(name, text, type) {
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], {type}));
+  a.href = url; a.download = name.replace(/[\\/:*?"<>|]/g, '-'); a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+$('bW').onclick = () => { listWinners(); $('dW').showModal(); };
+$('listW').onclick = e => {
+  const {k, back} = e.target.dataset;
+  if (k) S.wins = S.wins.filter(w => w.k !== k); else if (back) S.absent = S.absent.filter(id => id !== back); else return;
+  listWinners(); render();
+};
+$('copyW').onclick = e => copy(winnerRows().map(r => r.join('\t')).join('\n'), e.currentTarget);
+$('csvW').onclick = () => download(`${S.title} ผู้โชคดีได้รางวัลพิเศษ.csv`, '\ufeff' + winnerRows().map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n'), 'text/csv');
+let confirmTimer = 0;
+$('resetW').onclick = e => {
+  const b = e.currentTarget, back = () => { clearTimeout(confirmTimer); confirmTimer = 0; b.textContent = 'ล้างผลการสุ่ม'; };
+  if (!confirmTimer) { b.textContent = 'กดอีกครั้งเพื่อล้างจริง'; confirmTimer = setTimeout(back, 3500); return; }
+  back(); S.wins = []; S.absent = []; listWinners(); render();
+};
+
+/* ==================== หน้าต่างแชร์ ==================== */
+const eventFile = () => new File([JSON.stringify(pack())], `${S.title} ข้อมูลงาน.txt`.replace(/[\\/:*?"<>|]/g, '-'), {type: 'text/plain'});
+function askEvent(event) {
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  openShare();
+  $('foundX').innerHTML = `<div class="warn"><p class="sum" style="margin:0">${esc(event.title)}</p><p>เด็ก ${num(event.students.length)} คน รางวัลพิเศษ ${num(event.total)} รางวัล แจกไปแล้ว ${num(event.wins.length)} รางวัล</p><p>ข้อมูลเดิมในเครื่องนี้จะถูกแทนที่</p><div class="acts" style="margin:8px 0 4px"><button class="b sun" id="useEvent" style="text-decoration:none;padding:6px 16px;background:var(--sun)">ใช้ข้อมูลจากไฟล์นี้</button></div></div>`;
+  $('useEvent').onclick = () => { S = event; $('room').value = ''; renderRooms(); render(); $('dX').close(); led('ย้ายมาแล้ว!'); yes(); };
+  $('useEvent').scrollIntoView({block: 'nearest'});
+}
+function openShare() {
+  const web = /^https?:$/.test(location.protocol);
+  $('linkBox').hidden = !web; $('link').textContent = web ? location.href.split('#')[0] : '';
+  $('foundX').innerHTML = '';
+  let can = false;
+  try { can = !!navigator.canShare?.({files: [eventFile()]}); } catch { /* แชร์ไฟล์ไม่ได้ */ }
+  $('shareX').hidden = !can;
+  $('dX').showModal();
+}
+$('bX').onclick = openShare;
+$('copyLink').onclick = e => copy($('link').textContent, e.currentTarget);
+$('saveX').onclick = () => { const f = eventFile(); f.text().then(t => download(f.name, t, 'text/plain')); };
+$('shareX').onclick = () => navigator.share({files: [eventFile()], title: S.title}).catch(() => {});
+
+/* ==================== ปุ่มและคีย์ลัด ==================== */
+document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+$('go').onclick = () => spin();
+$('tapMachine').onclick = () => { if (!$('go').disabled) spin(); };
+$('room').onchange = render;
+$('bM').onclick = () => { S.sound = !S.sound; if (ac) volume.gain.setTargetAtTime(S.sound ? 1 : 0, ac.currentTime, .02); if (!S.sound) hush(); render(); tap(); };
+$('bF').hidden = !document.documentElement.requestFullscreen;
+$('bF').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+let sayTimer;
+for (const [id, x] of [['kid1', 150], ['kid2', 560]]) $(id).onclick = () => {
+  const box = $(id).getBoundingClientRect();
+  cheer(0, 4); burst(box.left + box.width / 2, box.top + box.height / 3, 26);
+  $('sayAt').setAttribute('transform', `translate(${x} 290)`); $('say').classList.add('on');
+  clearTimeout(sayTimer); sayTimer = setTimeout(() => $('say').classList.remove('on'), 1000);
+};
+// Space, Enter หรือปุ่มถัดไปของรีโมตพรีเซนต์ (PageDown)
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+  const onControl = /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName);
+  if (e.key !== 'PageDown' && (onControl || e.key !== ' ' && e.key !== 'Enter')) return;
+  e.preventDefault();
+  if ($('res').hidden) spin(); else if (performance.now() - shownAt > 1200) finish();
+});
+addEventListener('resize', () => { sizeCanvas(); fitResult(); });
+document.fonts?.load('600 40px Mitr', 'กa').then(fitResult, () => {}); // ให้ฟอนต์พร้อมก่อนวัดความยาวชื่อ
+// เปิดแอปไว้สองแท็บ ให้เห็นผลเดียวกัน ไม่เขียนทับกัน
+addEventListener('storage', e => { if (e.key === KEY && !busy && $('res').hidden) { load(); renderRooms(); render(); } });
+
+load(); renderRooms(); render();
+}
+</script>
+</body>
+</html>
